@@ -6,7 +6,7 @@ Direktorat Jenderal Pajak (DJP) terus memperluas layanan digital perpajakan mela
 
 Studi dokumentasi awal dilakukan terhadap 68 arsip publik periode 2021 sampai 2026 dari pengumuman resmi DJP serta berita kantor pelayanan pajak dan media pemeriksa fakta. Dari arsip yang mayoritas terbit pada tahun 2024 hingga 2026 itu, terpetakan sebanyak 12 modus penipuan pajak melalui WhatsApp. Pelaku kerap menyebar berkas `.apk` berbahaya serta tagihan fiktif [5]. Sebagian pesan palsu juga mencantumkan tautan tiruan seperti `coretax-online`. Selain mencatut nama layanan resmi [2], [5], penipu meniru gaya surat dinas beserta istilah kode *billing* dan EFIN untuk mengecoh wajib pajak awam [1].
 
-Pada sisi penyaringan pesan, riset pembelajaran mesin terdahulu banyak menguji deteksi spam SMS memakai pembobotan frekuensi kata hingga TF-IDF [6], [7], [8], [9], [10]. Studi lain membandingkan *Support Vector Machine* dengan *Random Forest* pada fitur leksikal tautan *phishing* [11], maupun pada teks surel *phishing* serta korpus pesan singkat publik [12], [13]. Kajian tersebut masih terfokus pada struktur alamat web atau korpus berbahasa Inggris. Akibatnya, ragam percakapan layanan publik di Indonesia belum terwakili.
+Pada sisi penyaringan pesan, riset pembelajaran mesin terdahulu banyak menguji deteksi *spam* SMS memakai pembobotan frekuensi kata hingga TF-IDF [6], [7], [8], [9], [10]. Studi lain membandingkan *Support Vector Machine* dengan *Random Forest* pada fitur leksikal tautan *phishing* [11], maupun pada teks surel *phishing* serta korpus pesan singkat publik [12], [13]. Kajian tersebut masih terfokus pada struktur alamat web atau korpus berbahasa Inggris. Akibatnya, ragam percakapan layanan publik di Indonesia belum terwakili.
 
 Untuk kanal WhatsApp berbahasa Indonesia, pendekatan sebelumnya bertumpu pada logika *fuzzy* berbasis aturan [14] atau memakai `HashingVectorizer` [15]. Pemakaian `HashingVectorizer` justru menghilangkan keterlacakan bobot kata pemicu saat sistem perlu menjelaskan alasan peringatan [15]. Beberapa riset teks juga menghapus URL serta tanda baca pada tahap pembersihan sehingga penanda tautan dan ekstensi berkas ikut terbuang [6], [13]. Di sisi lain, studi yang sudah menyandikan token tautan ternyata belum mencakup berkas `.apk` ataupun domain perpajakan [16]. Padahal, riset itu membuktikan bahwa kemiripan kosakata pesan promosi resmi mudah mengecoh penyaring kata kunci sederhana [16].
 
@@ -16,11 +16,11 @@ Dari sudut pandang pemanfaatan sistem informasi, pemeriksaan pesan lewat situs w
 
 ## 1.2 Rumusan Masalah
 
-Berdasarkan kesenjangan literatur serta hambatan verifikasi layanan perpajakan di lapangan, penelitian ini berhadapan dengan tingginya kemiripan diksi pesan penipuan terhadap pengumuman resmi instansi. Situasi tersebut melemahkan pemeriksaan manual oleh wajib pajak maupun keandalan penyaring spam konvensional yang belum terkalibrasi. Masalah utama itu kemudian dirumuskan ke dalam tiga pernyataan sebab-akibat berikut:
+Berdasarkan kesenjangan literatur serta hambatan verifikasi layanan perpajakan di lapangan, penelitian ini berhadapan dengan tingginya kemiripan diksi pesan penipuan terhadap pengumuman resmi instansi. Situasi tersebut melemahkan pemeriksaan manual oleh wajib pajak maupun keandalan penyaring *spam* konvensional yang belum terkalibrasi. Masalah utama itu kemudian dirumuskan ke dalam tiga pernyataan sebab-akibat berikut:
 
 a) Peniruan gaya surat dinas, istilah perpajakan, berkas `.apk` berbahaya, dan tautan tiruan pada pesan *phishing* menyulitkan wajib pajak mengenali ciri penipuan secara manual. Akibatnya, korban rentan kehilangan kredensial akun serta dana pribadi.
 
-b) Penyaring spam konvensional berbasis korpus SMS umum mengalami bias bobot kata (*keyword bias*) pada diksi kedinasan pajak, sehingga memicu salah blokir pengumuman resmi DJP (*false positive*) sekaligus meloloskan penipuan baru (*false negative*). Selain itu, belum tersedia tolok ukur komparatif terkalibrasi antara klasifier linear dan ansambel pohon pada korpus pajak Indonesia.
+b) Penyaring *spam* konvensional berbasis korpus SMS umum mengalami bias bobot kata (*keyword bias*) pada diksi kedinasan pajak, sehingga memicu salah blokir pengumuman resmi DJP (*false positive*) sekaligus meloloskan penipuan baru (*false negative*). Selain itu, belum tersedia tolok ukur komparatif terkalibrasi antara klasifier linear dan ansambel pohon pada korpus pajak Indonesia.
 
 c) Ketiadaan alat verifikasi otomatis langsung di *WhatsApp Web* membuat masyarakat tetap mengandalkan pengecekan manual tanpa petunjuk risiko maupun penjelasan indikator bahaya berbahasa awam. Kondisi tersebut meningkatkan risiko warga mengeklik tautan palsu atau memasang berkas `.apk`.
 
@@ -30,9 +30,9 @@ Ruang lingkup pengerjaan Tugas Akhir *Prototype* ini dibatasi melalui enam keten
 
 a) Klasifikasi berfokus secara biner pada teks pesan instan berbahasa Indonesia tanpa analisis gambar maupun audio. Kelas `1` menandai indikasi penipuan, sedangkan kelas `0` menandai pesan aman atau resmi.
 
-b) Bahan data sepenuhnya berasal dari sumber terbuka tanpa dokumen rahasia instansi mana pun. Dataset induk berjumlah 1.164 baris yang memadukan 904 SMS umum sesudah menyisihkan 239 promo dari rilis CSV Rahmi dan Wibisono [6], bersama 260 teks pajak dari 65 di antara 68 sumber publik periode 2021 sampai 2026 [2], [5].
+b) Bahan data sepenuhnya berasal dari sumber terbuka tanpa dokumen rahasia instansi mana pun. Korpus induk 1.164 baris memadukan 904 SMS umum Rahmi dan Wibisono [6] (pascaeksklusi 239 promo) bersama 260 pesan pajak hasil rekonstruksi dari 65 di antara 68 arsip publik 2021–2026 [2], [5], dilengkapi uji lintas korpus atas 1.360 pesan eksternal publik.
 
-c) Tahap praproses mencakup pengecilan huruf serta penyandian pola `.apk` menjadi `token_apk` dan tautan menjadi `token_url`. Teks selanjutnya dibersihkan dari simbol nonalfanumerik, disaring kata umumnya (*stopword removal*), diubah ke kata dasar lewat Sastrawi, dan dipetakan ke vektor TF-IDF maksimal 3.000 fitur unigram-bigram.
+c) Tahap praproses mencakup pengecilan huruf serta penyandian pola `.apk` menjadi `token_apk` dan tautan menjadi `token_url`. Teks selanjutnya dibersihkan dari simbol nonalfanumerik, disaring kata umumnya (*stopword removal*), diubah ke kata dasar lewat Sastrawi, dan dipetakan ke vektor TF-IDF maksimal 3.000 fitur *unigram*-*bigram*.
 
 d) Eksperimen hanya membandingkan `LinearSVC` dengan `RandomForestClassifier` sesudah deduplikasi 5 teks Sastrawi identik. Sebanyak 1.159 teks unik tersebut dibagi secara terstratifikasi 80:20 menjadi 927 data latih dan 232 data uji.
 
@@ -62,19 +62,19 @@ c) Manfaat bagi Masyarakat: Menghadirkan alat verifikasi praktis lewat web *Cek 
 
 ## 1.6 Metode Penelitian
 
-Penelitian ini memadukan metode eksperimen kuantitatif dengan alur *Research and Development* (R&D) sesuai pedoman Tugas Akhir *Prototype* UNSIA [20], [21]. Pengumpulan teks memakai studi dokumentasi [22] atas 68 arsip publik periode 2021 sampai 2026, termasuk pengumuman resmi DJP [2], [5]. Sebanyak 65 sumber unik di antaranya lalu dikurasi menjadi 260 pesan pajak berimbang yang terdiri atas 130 pesan penipuan dari 12 modus dan 130 pesan aman pada 10 kategori siaran resmi maupun percakapan administrasi perpajakan. Penggabungannya dengan 904 SMS umum [6] membentuk dataset induk 1.164 baris. Rincian komposisinya tersaji pada Tabel 1.1.
+Penelitian ini memadukan metode eksperimen kuantitatif dengan alur *Research and Development* (R&D) sesuai pedoman Tugas Akhir *Prototype* UNSIA [20], [21]. Pengumpulan teks memakai studi dokumentasi [22] atas 68 arsip publik periode 2021 sampai 2026, termasuk pengumuman resmi DJP [2], [5]. Sebanyak 65 sumber unik di antaranya lalu dikurasi dan direkonstruksi menjadi 260 pesan pajak berimbang yang terdiri atas 130 pesan penipuan dari 12 modus dan 130 pesan aman pada 10 kategori siaran resmi maupun percakapan administrasi perpajakan. Penggabungannya dengan 904 SMS umum [6] membentuk *dataset* induk 1.164 baris. Rincian komposisinya tersaji pada Tabel 1.1.
 
-Tabel 1.1 Komposisi Korpus Dataset Penelitian
+Tabel 1.1 Komposisi Korpus *Dataset* Penelitian
 
-| Sumber Korpus | Asal Data | Phishing | Aman | Total |
+| Sumber Korpus | Asal Data | *Phishing* | Aman | Total |
 | :--- | :--- | :---: | :---: | :---: |
 | SMS Publik Indonesia | Repositori UPI (Rahmi & Wibisono) [6] | 335 | 569 | 904 |
-| Teks Khusus Perpajakan | Kurasi 65 dari 68 sumber publik 2021–2026 [2], [5] | 130 | 130 | 260 |
+| Teks Khusus Perpajakan | Rekonstruksi terkurasi dari 65/68 arsip publik 2021–2026 [2], [5] | 130 | 130 | 260 |
 | **Total Korpus Induk** | Gabungan SMS publik dan teks pajak | **465** | **699** | **1.164** |
 
 Sumber: Olahan Data Penelitian (2026).
 
-Seluruh teks melewati pembakuan kata dasar bahasa Indonesia memakai pustaka Sastrawi mengikuti pendekatan riset lokal [15], selaras dengan penerapan *stemming* bahasa Indonesia pada SMS [9]. Tahap ini dilengkapi penyandian token entitas `.apk` dan URL guna mengembangkan teknik pelestarian tautan [16] sebelum ekstraksi fitur TF-IDF [10], [13]. Pembobotan tersebut dibatasi maksimal 3.000 fitur unigram-bigram, lalu dilanjutkan validasi silang sepuluh lipatan beserta penyetelan hiperparameter dan kalibrasi probabilitas. Model terbaik yang mendukung keterjelasan bobot pemicu [17] selanjutnya ditanamkan ke purwarupa TKT Level 6 pada Gambar 1.1 [19], [20].
+Seluruh teks melewati pembakuan kata dasar bahasa Indonesia memakai pustaka Sastrawi mengikuti pendekatan riset lokal [15], selaras dengan penerapan *stemming* bahasa Indonesia pada SMS [9]. Tahap ini dilengkapi penyandian token entitas `.apk` dan URL guna mengembangkan teknik pelestarian tautan [16] sebelum ekstraksi fitur TF-IDF [10], [13]. Pembobotan tersebut dibatasi maksimal 3.000 fitur *unigram*-*bigram*, lalu dilanjutkan validasi silang sepuluh lipatan beserta penyetelan hiperparameter dan kalibrasi probabilitas. Model terbaik yang mendukung keterjelasan bobot pemicu [17] selanjutnya ditanamkan ke purwarupa TKT Level 6 pada Gambar 1.1 [19], [20].
 
 ![Gambar 1.1 Tahapan Metode Penelitian.](../../aset-gambar/Gambar 1.1 Tahapan Metode Penelitian.png)
 

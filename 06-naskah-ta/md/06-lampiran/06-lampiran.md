@@ -2,15 +2,15 @@
 
 [1] Waluyo and N. A. Wijayanti, *Perpajakan Indonesia*, ed. ke-13. Jakarta: Salemba Empat, 2026, ISBN 978-623-181-149-3.
 
-[2] Direktorat Jenderal Pajak, “Penyebarluasan Informasi Mengenai Coretax (Pengumuman Nomor PENG-32/PJ.09/2024),” *Portal Resmi Direktorat Jenderal Pajak Kementerian Keuangan Republik Indonesia*, Nov. 2024. [Online]. Available: https://pajak.go.id/id/pengumuman/penyebarluasan-informasi-mengenai-coretax
+[2] Direktorat Jenderal Pajak, “Penyebarluasan Informasi Mengenai Coretax (Pengumuman Nomor PENG-32/PJ.09/2024),” *Portal Resmi Direktorat Jenderal Pajak Kementerian Keuangan Republik Indonesia*, Nov. 2024. [Online]. Available: https://pajak.go.id/id/pengumuman/penyebarluasan-informasi-mengenai-coretax [Accessed: Nov. 2026].
 
 [3] N. B. Prakoso, H. Ayu, and H. Zakaria, “Misuse of taxpayer data for phising scams,” *Journal of International Islamic Law, Human Rights, and Public Policy*, vol. 4, no. 3, pp. 1560-1569, Jul. 2026, doi: 10.5281/zenodo.21853029.
 
-[4] R. Alabdan, “Phishing attacks survey: Types, vectors, and technical approaches,” *Future Internet*, vol. 12, no. 10, p. 168, pp. 1-39, Sep. 2020, doi: 10.3390/fi12100168.
+[4] R. Alabdan, “Phishing attacks survey: Types, vectors, and technical approaches,” *Future Internet*, vol. 12, no. 10, Art. no. 168, Sep. 2020, doi: 10.3390/fi12100168.
 
-[5] Direktorat Jenderal Pajak, “Himpunan pengumuman kewaspadaan penipuan mengatasnamakan Direktorat Jenderal Pajak (PENG-31/PJ.09/2024, PENG-4/PJ.09/2025 yang turut merujuk PENG-1/PJ.09/2025, PENG-29/PJ.09/2025, PENG-50/PJ.09/2025, dan PENG-18/PJ.09/2026),” *Portal Resmi Direktorat Jenderal Pajak Kementerian Keuangan Republik Indonesia*, 2024–2026. [Online]. Available: https://www.pajak.go.id/id/pengumuman
+[5] Direktorat Jenderal Pajak, “Himpunan pengumuman kewaspadaan penipuan mengatasnamakan Direktorat Jenderal Pajak (PENG-31/PJ.09/2024, PENG-4/PJ.09/2025 yang turut merujuk PENG-1/PJ.09/2025, PENG-29/PJ.09/2025, PENG-50/PJ.09/2025, dan PENG-18/PJ.09/2026),” *Portal Resmi Direktorat Jenderal Pajak Kementerian Keuangan Republik Indonesia*, 2024–2026. [Online]. Available: https://www.pajak.go.id/id/pengumuman [Accessed: Nov. 2026].
 
-[6] F. Rahmi (dibimbing Y. Wibisono dan R. Megasari), “Aplikasi SMS spam filtering pada Android menggunakan algoritma Naïve Bayes,” Skripsi, Dept. Pendidikan Ilmu Komputer, Universitas Pendidikan Indonesia, Bandung, 2016. [Online]. Available: https://repository.upi.edu/26936/
+[6] F. Rahmi, “Aplikasi SMS spam filtering pada Android menggunakan algoritma Naïve Bayes,” Skripsi, Dept. Pendidikan Ilmu Komputer, Universitas Pendidikan Indonesia, Bandung, 2016. [Online]. Available: https://repository.upi.edu/26936/ [Accessed: Nov. 2026].
 
 [7] A. Theodorus, T. K. Prasetyo, R. Hartono, and D. Suhartono, “Short Message Service (SMS) spam filtering using machine learning in Bahasa Indonesia,” in *Proc. 3rd East Indonesia Conf. Comput. Inf. Technol. (EIConCIT)*, Apr. 2021, pp. 199-203, doi: 10.1109/EIConCIT50028.2021.9431859.
 
@@ -24,15 +24,15 @@
 
 [12] A. Al Tawil, L. Almazaydeh, D. Qawasmeh, B. Qawasmeh, M. Alshinwan, and K. Elleithy, “Comparative analysis of machine learning algorithms for email phishing detection using TF-IDF, Word2Vec, and BERT,” *Computers, Materials & Continua*, vol. 81, no. 2, pp. 3395-3412, Nov. 2024, doi: 10.32604/cmc.2024.057279.
 
-[13] A. A. Ningtias, N. Anwar, A. Ichwani, and R. T. Iswahyudi, “Komparasi kinerja Support Vector Machine dan Random Forest untuk deteksi spam email berbasis TF-IDF teks,” *IKRA-ITH Informatika: Jurnal Komputer dan Informatika*, vol. 10, no. 3, pp. 45-51, Nov. 2026, doi (edisi): 10.37817/ikraith-informatika.v10i3. [Online]. Available: https://journals.upi-yai.ac.id/index.php/ikraith-informatika/article/view/7618
+[13] A. A. Ningtias, N. Anwar, A. Ichwani, and R. T. Iswahyudi, “Komparasi kinerja Support Vector Machine dan Random Forest untuk deteksi spam email berbasis TF-IDF teks,” *IKRA-ITH Informatika: Jurnal Komputer dan Informatika*, vol. 10, no. 3, pp. 45-51, Nov. 2026. [Online]. Available: https://journals.upi-yai.ac.id/index.php/ikraith-informatika/article/view/7618 [Accessed: Nov. 2026].
 
 [14] F. M. Efendi, A. K. Adisusilo, and S. Budiprayitno, “Pengembangan sistem deteksi phishing pada WhatsApp berbasis AI dengan integrasi bahasa lokal Surabaya,” *Melek IT Information Technology Journal*, vol. 11, no. 1, pp. 101-112, Jun. 2025, doi: 10.30742/melekitjournal.v11i1.417.
 
 [15] R. B. Saputra, M. Azwar, L. Widyawati, Husain, and K. A. Latif, “Implementasi algoritma SVM pada bot WhatsApp untuk deteksi pesan spam,” *Jurnal Manajemen Informatika dan Sistem Informasi*, vol. 9, no. 1, pp. 39-51, Jan. 2026, doi: 10.36595/misi.v9i1.1803.
 
-[16] M. A. Sembiring, M. F. L. Sibuea, and Anjani, “Optimasi model klasifikasi pesan penipuan digital berbahasa Indonesia menggunakan XGBoost dengan Bayesian Optimization dan SMOTE,” *Journal of Science and Social Research*, vol. 9, no. 3, pp. 5329-5336, Jun. 2026. [Online]. Available: https://jurnal.goretanpena.com/index.php/JSSR/article/view/7212
+[16] M. A. Sembiring, M. F. L. Sibuea, and Anjani, “Optimasi model klasifikasi pesan penipuan digital berbahasa Indonesia menggunakan XGBoost dengan Bayesian Optimization dan SMOTE,” *Journal of Science and Social Research*, vol. 9, no. 3, pp. 5329-5336, Jun. 2026. [Online]. Available: https://jurnal.goretanpena.com/index.php/JSSR/article/view/7212 [Accessed: Nov. 2026].
 
-[17] P. Mishra and A. Yadav, “An explainable and reproducible lightweight machine learning framework for SMS spam detection using TF-IDF and Linear Support Vector Classification,” *International Journal of Advanced Science and Computer Applications*, vol. 5, no. 2, Sep. 2026, doi: 10.47679/ijasca.v5i2.269.
+[17] P. Mishra and A. Yadav, “An explainable and reproducible lightweight machine learning framework for SMS spam detection using TF-IDF and Linear Support Vector Classification,” *International Journal of Advanced Science and Computer Applications*, vol. 5, no. 2, Art. no. 269, Sep. 2026, doi: 10.47679/ijasca.v5i2.269.
 
 [18] J. Ismail, R. A. Nasution, and M. N. Gea, “Explainable phishing website detection using comparative machine learning and SHAP,” *IDEALIS: Indonesia Journal Information System*, vol. 9, no. 2, pp. 268-277, Jul. 2026, doi: 10.36080/idealis.v9i2.3810.
 
@@ -52,9 +52,9 @@
 
 [26] C. Cortes and V. Vapnik, “Support-vector networks,” *Machine Learning*, vol. 20, no. 3, pp. 273-297, Sep. 1995, doi: 10.1007/BF00994018.
 
-[27] R.-E. Fan, K.-W. Chang, C.-J. Hsieh, X.-R. Wang, and C.-J. Lin, “LIBLINEAR: A library for large linear classification,” *Journal of Machine Learning Research*, vol. 9, pp. 1871-1874, Aug. 2008. [Online]. Available: https://jmlr.org/papers/v9/fan08a.html
+[27] R.-E. Fan, K.-W. Chang, C.-J. Hsieh, X.-R. Wang, and C.-J. Lin, “LIBLINEAR: A library for large linear classification,” *Journal of Machine Learning Research*, vol. 9, pp. 1871-1874, Aug. 2008. [Online]. Available: https://jmlr.org/papers/v9/fan08a.html [Accessed: Nov. 2026].
 
-[28] F. Pedregosa *et al.*, “Scikit-learn: Machine learning in Python,” *Journal of Machine Learning Research*, vol. 12, pp. 2825-2830, Oct. 2011. [Online]. Available: https://jmlr.org/papers/v12/pedregosa11a.html
+[28] F. Pedregosa *et al.*, “Scikit-learn: Machine learning in Python,” *Journal of Machine Learning Research*, vol. 12, pp. 2825-2830, Oct. 2011. [Online]. Available: https://jmlr.org/papers/v12/pedregosa11a.html [Accessed: Nov. 2026].
 
 [29] J. C. Platt, “Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods,” in *Advances in Large Margin Classifiers*, A. J. Smola, P. Bartlett, B. Schölkopf, and D. Schuurmans, Eds. Cambridge, MA, USA: MIT Press, 2000, pp. 61-74.
 
@@ -66,11 +66,11 @@
 
 [33] G. Salton and C. Buckley, “Term-weighting approaches in automatic text retrieval,” *Information Processing & Management*, vol. 24, no. 5, pp. 513-523, 1988, doi: 10.1016/0306-4573(88)90021-0.
 
-[34] R. Kohavi, “A study of cross-validation and bootstrap for accuracy estimation and model selection,” in *Proc. 14th Int. Joint Conf. Artif. Intell. (IJCAI)*, Montreal, QC, Canada, Aug. 1995, vol. 2, pp. 1137-1143. [Online]. Available: https://www.ijcai.org/Proceedings/95-2/Papers/016.pdf
+[34] R. Kohavi, “A study of cross-validation and bootstrap for accuracy estimation and model selection,” in *Proc. 14th Int. Joint Conf. Artif. Intell. (IJCAI)*, Montreal, QC, Canada, Aug. 1995, vol. 2, pp. 1137-1143. [Online]. Available: https://www.ijcai.org/Proceedings/95-2/Papers/016.pdf [Accessed: Nov. 2026].
 
 [35] M. Sokolova and G. Lapalme, “A systematic analysis of performance measures for classification tasks,” *Information Processing & Management*, vol. 45, no. 4, pp. 427-437, Jul. 2009, doi: 10.1016/j.ipm.2009.03.002.
 
-[36] S. C. Saragih, “Indonesian SMS Spam Classifier Dataset,” *GitHub Repository*, 2024. [Online]. Available: https://github.com/Sctian514/Indonesian-sms-spam-classifier (Lisensi MIT).
+[36] S. C. Saragih, “Indonesian SMS Spam Classifier Dataset,” *GitHub Repository*, 2024. [Online]. Available: https://github.com/Sctian514/Indonesian-sms-spam-classifier [Accessed: Nov. 2026].
 
 ---
 
@@ -96,7 +96,7 @@ Tabel L.1 Matriks Penelitian Terdahulu
 | Sembiring dkk. (2026) [16] | 2.320 pesan Indonesia (token entitas + TF-IDF) | MNB (97,41%; *F1* 0,9693) & SVM (*Rec* 98,59%; *Acc* 96,98%) | Melestarikan token URL/uang, tanpa `.apk` & ekstensi WA |
 | Mishra & Yadav (2026) [17] | 5.572 SMS Inggris (TF-IDF + analisis SHAP) | `LinearSVC` XAI (*Acc* 98,57%; *F1* 94,44%) | Kerangka `LinearSVC` terjelaskan, belum menyasar pajak WA |
 | Ismail dkk. (2026) [18] | 11.430 URL (87 fitur leksikal, DOM, reputasi) | XGBoost (96,50%), RF (*F1* 96,39%), SVM (*F1* 95,39%) + SHAP | Memadukan komparasi & SHAP, bergantung reputasi eksternal |
-| Suwarno dkk. (2026) [19] | 235.370 URL (13 fitur URL & DOM, ekstensi Chrome) | *Logistic Regression* (99,53%; 1,40 ms; SUS 81%) | Ekstensi *real-time* cepat, khusus URL bukan teks chat |
+| Suwarno dkk. (2026) [19] | 235.370 URL (13 fitur URL & DOM, ekstensi Chrome) | *Logistic Regression* (99,53%; 1,40 ms; SUS 81%) | Ekstensi *real-time* cepat, khusus URL bukan teks *chat* |
 | **Penelitian Ini (2026)** | **1.159 induk & 2.519 diperluas; TF-IDF + `.apk`/URL** | **`LinearSVC` Platt (CV 97,74%; *F1* pajak 98,17%) vs RF** | **Kontrol bias pajak, kalibrasi Platt, SHAP, & purwarupa TKT 6** |
 
 Sumber: Hasil Kajian Pustaka (2026).
@@ -157,7 +157,7 @@ Tabel L.5 Pemetaan Modul Kode Sumber terhadap Tahapan Metodologi Penelitian
 | `ml/kurasi_dataset.py` | Konstruksi & Provenans | Membersihkan *boilerplate* DJP, menyusun korpus 1.164 dan 2.521 baris, serta SHA-256 |
 | `ml/eksperimen_baseline.py` | Praproses & *Baseline* | Menjalankan `clean_text` Sastrawi (`lru_cache` 20.000) dan uji *baseline* 80:20 |
 | `ml/eksperimen_komparasi.py` | Penyetelan & Evaluasi | Menjalankan 10-*Fold* CV, *grid search*, Platt, ablatif, kontrol, SHAP, dan ekspor `.joblib` |
-| `ml/benchmark_purwarupa.py` | Benchmark & Cuplikan | Menjalankan Pytest otomatis, benchmark latensi API, serta merender gambar dan CSV/JSON |
+| `ml/benchmark_purwarupa.py` | *Benchmark* & Cuplikan | Menjalankan Pytest otomatis, *benchmark* latensi API, serta merender gambar dan CSV/JSON |
 | `app/backend/inference.py` | Mesin Inferensi | Memuat `.joblib`, mengecek `.apk`/79 TLD/`pajak.go.id`, menyusun skor risiko dan alasan awam |
 | `app/backend/api.py` | Layanan REST API | Peladen FastAPI (`v2.1.0`) beserta skrip peluncur untuk antarmuka web dan ekstensi |
 | `app/frontend/` | Antarmuka Web | Halaman responsif *Cek Pesan Pajak* dan modal evaluasi TA untuk demo sidang |
@@ -173,7 +173,7 @@ Tabel L.6 Spesifikasi Titik Akhir Layanan Web dan REST API FastAPI
 | `GET /` | Tanpa badan | Halaman HTML aplikasi web *Cek Pesan Pajak* | Antarmuka web utama |
 | `GET /simulasi-wa` | Tanpa badan | Halaman simulasi *WhatsApp Web* interaktif | Demo ekstensi *Manifest V3* |
 | `GET /health` | Tanpa badan | Status `ok`, status model, & metadata (503 jika absen) | Cek kesiapan layanan |
-| `GET /api/presets` & `/api/academic-summary` | Tanpa badan | Tiga prasetel uji, identitas TA, benchmark, & metrik | Pengisi contoh cepat & modal TA |
+| `GET /api/presets` & `/api/academic-summary` | Tanpa badan | Tiga prasetel uji, identitas TA, *benchmark*, & metrik | Pengisi contoh cepat & modal TA |
 | `POST /predict` | JSON `text` (1–5.000 kar.) & `top_k` (bawaan 8) | Label, level risiko, probabilitas, alasan awam, sorotan, & latensi | Inferensi pesan tunggal |
 | `POST /predict/batch` | JSON `texts` (1–200 pesan, maks. 100.000 kar.) | Daftar hasil per indeks (422 validasi; 429 batas laju; 503 absen) | Inferensi massal terbatasi |
 
@@ -181,7 +181,7 @@ Sumber: Implementasi Layanan API pada `app/backend/api.py` (2026).
 
 Tabel L.7 Matriks Skenario Pengujian Otomatis Purwarupa dan Integritas Sistem
 
-| Kode | Komponen / Endpoint | Skenario Uji | Hasil yang Diharapkan |
+| Kode | Komponen / *Endpoint* | Skenario Uji | Hasil yang Diharapkan |
 | :--- | :--- | :--- | :--- |
 | `UJI-01` | `GET /health` | Pemeriksaan kesiapan peladen API | HTTP 200 dengan model `LinearSVC` Platt aktif |
 | `UJI-02` | `POST /predict` | Pesan lampiran `Coretax_DJP_Update.apk` | Label `1`, `has_apk=True`, risiko `TINGGI` |
@@ -191,7 +191,7 @@ Tabel L.7 Matriks Skenario Pengujian Otomatis Purwarupa dan Integritas Sistem
 | `UJI-06` | `POST /predict` | Masukan spasi kosong | Ditolak dengan status HTTP 422 |
 | `UJI-07` | `POST /predict/batch` | 3 masukan campuran + teks melebihi 5.000 karakter | HTTP 200 `total=3` dan HTTP 422 teks berlebih |
 | `UJI-08` | Penjaga Angka | Pesan resmi berisi jam `16.00` dan `Rp1.500.000` | Tidak ditandai sebagai domain; risiko `RENDAH` |
-| `UJI-09a` | Endpoint Web & Info | Uji `/`, `/simulasi-wa`, prasetel, & ringkasan TA | HTTP 200 beserta *header* keamanan valid |
+| `UJI-09a` | *Endpoint* Web & Info | Uji `/`, `/simulasi-wa`, prasetel, & ringkasan TA | HTTP 200 beserta *header* keamanan valid |
 | `UJI-09b` | Pembatas Laju | Uji batas permintaan per IP vs pengecualian lokal | Permintaan ke-3 pada batas 2 ditolak; lokal lolos |
 | `UJI-10` | Integritas Data & Model | Uji 5 korpus, SHA-256, Sastrawi, Platt, & kontrol (13 uji) | Seluruh 13 pengujian integritas data & model lulus |
 | `UJI-11` | `POST /predict` | Tautan web berakhiran `.apk` | `has_apk=True`, domain ditandai, risiko `TINGGI` |
@@ -259,7 +259,7 @@ Tabel L.10 Ringkasan Analisis Kesalahan Prediksi pada Himpunan Uji *Holdout*
 | 50 | Rahmi (Penipuan) | 1 | 0,218 | 0,750 | SVM (FN) | Tawaran kuota gratis berisi banyak angka satuan |
 | 491 | Rahmi (Normal) | 0 | 0,543 | 0,170 | SVM (FP) | Teks sangat pendek *"Dimulai dari angka 0"* |
 | 898 | Rahmi (Normal) | 0 | 0,608 | 0,640 | Keduanya (FP) | Pertanyaan *"No bri atas nama kamu mana"* mengandung `no` |
-| 960 | Pajak (APK M-Pajak) | 1 | 0,424 | 0,730 | SVM (FN) | Surat DJP mengirim berkas `.apk` M-Pajak tanpa kata spam |
+| 960 | Pajak (APK M-Pajak) | 1 | 0,424 | 0,730 | SVM (FN) | Surat DJP mengirim berkas `.apk` M-Pajak tanpa kata *spam* |
 | 293 | Rahmi (Penipuan) | 1 | 0,347 | 0,250 | Keduanya (FN) | Notifikasi isi pulsa palsu mirip struk transaksi resmi |
 | 1003 | Pajak (Tautan NIK) | 1 | 0,787 | 0,340 | RF (FN) | Tautan `form-wajibpajak-djp.com` luput di RF, tertangkap SVM |
 | 52 | Rahmi (Penipuan) | 1 | 0,819 | 0,350 | RF (FN) | Iming-iming bonus internet 5MB bergaya informal |
@@ -283,7 +283,7 @@ Tabel L.11 Hasil Pengujian Fungsional Otomatis dan Latensi Inferensi Purwarupa
 | `UJI-06` | `POST /predict` masukan spasi kosong | 1 | Ditolak dengan status HTTP 422 (<1 ms) | Lulus |
 | `UJI-07` | `POST /predict/batch` 3 pesan & batas 5.000 kar. | 1 | HTTP 200 `total=3` dan HTTP 422 (30 ms) | Lulus |
 | `UJI-08` | Penjaga angka jam `16.00` dan `Rp1.500.000` | 1 | Domain mencurigakan kosong, RENDAH (30 ms) | Lulus |
-| `UJI-09a` | Endpoint `/`, `/simulasi-wa`, prasetel, & ringkasan | 1 | HTTP 200 beserta *header* keamanan (150 ms) | Lulus |
+| `UJI-09a` | *Endpoint* `/`, `/simulasi-wa`, prasetel, & ringkasan | 1 | HTTP 200 beserta *header* keamanan (150 ms) | Lulus |
 | `UJI-09b` | Pembatas laju per IP vs pengecualian lokal | 1 | Tolak permintaan ke-3 pada batas 2 (<1 ms) | Lulus |
 | `UJI-10` | Suite integritas 5 korpus, SHA-256, & Platt | 13 | Seluruh 13 kasus uji lulus (1.870 ms) | Lulus |
 | `UJI-11` | `POST /predict` tautan berakhiran `.apk` | 1 | `has_apk=True`, domain ditandai (30 ms) | Lulus |
@@ -302,7 +302,7 @@ Sumber: `ml/benchmark_purwarupa.py` dan `05-hasil-evaluasi/csv/tabel_pengujian_p
 
 ![Komparasi Generalisasi Lintas Korpus dan Subset Pajak](../../aset-gambar/Gambar L.4 Komparasi Generalisasi Lintas Korpus dan Subset Pajak.png)
 
-Gambar L.4 Komparasi Generalisasi Lintas Korpus dan Subset Pajak.
+Gambar L.4 Komparasi Generalisasi Lintas Korpus dan *Subset* Pajak.
 
 ![Analisis Interpretabilitas Model Berbasis SHAP](../../aset-gambar/Gambar L.5 Analisis Interpretabilitas Model Berbasis SHAP.png)
 

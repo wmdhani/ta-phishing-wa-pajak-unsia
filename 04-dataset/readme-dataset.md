@@ -209,5 +209,5 @@ Untuk menjalankan evaluasi komparasi *baseline* Support Vector Machine (`LinearS
 
 | Algoritma | Accuracy | Precision (Phishing `1`) | Recall (Phishing `1`) | F1-Score (Phishing `1`) | F1-Score Macro |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Support Vector Machine (`LinearSVC`)** | **98,28%** | **0,98** | **0,98** | **0,98** | **0,98** |
-| **Random Forest (`n_estimators=200`)** | **95,28%** | 0,94 | 0,95 | 0,94 | 0,95 |
+| **Support Vector Machine (`LinearSVC`)** | **96,12%** | **0,9770** | 0,9239 | 0,9497 | 0,9591 |
+| **Random Forest (`n_estimators=200`)** | **96,12%** | 0,9663 | **0,9348** | **0,9503** | **0,9592** |
