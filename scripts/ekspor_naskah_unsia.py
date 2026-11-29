@@ -660,7 +660,7 @@ def _setup_native_numbering(doc: docx.Document) -> dict[str, int]:
     specs = (
         ("lowerLetter", "lowerLetter", "%1)", "Times New Roman"),
         ("decimal", "decimal", "%1.", "Times New Roman"),
-        ("bullet", "bullet", "\u2022", "Symbol"),
+        ("bullet", "bullet", "\u2022", "Times New Roman"),
     )
     abstract_ids: dict[str, int] = {}
     first_num = numbering_root.find(qn("w:num"))
