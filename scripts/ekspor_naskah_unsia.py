@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
@@ -40,7 +40,6 @@ from terapkan_metadata_dokumen import (
     WIB,
     DocumentMetadata,
     patch_docx_metadata,
-    set_file_timestamps,
 )
 
 MML2OMML_XSL_PATH = Path(r"C:\Program Files\Microsoft Office\root\Office16\MML2OMML.XSL")
@@ -2536,21 +2535,20 @@ def export_deliverable(
     stem = out_docx.stem if out_docx is not None else (out_pdf.stem if out_pdf else md_path.stem)
     stage_docx = stage_root / f"{stem}.docx"
     stage_pdf = stage_root / f"{stem}.pdf"
+    effective_meta = replace(meta, modified=datetime.now(WIB).replace(microsecond=0))
 
     try:
         build_unsia_docx_only(md_path, stage_docx)
-        patch_docx_metadata(stage_docx, meta)
+        patch_docx_metadata(stage_docx, effective_meta)
         word_stats, page_map = _run_word_com_on_local_stage(stage_docx, stage_pdf)
-        patch_docx_metadata(stage_docx, meta, stats=word_stats)
+        patch_docx_metadata(stage_docx, effective_meta, stats=word_stats)
 
         if out_docx is not None:
             out_docx.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(stage_docx, out_docx)
-            set_file_timestamps(out_docx, meta.created, meta.modified)
+            out_docx.write_bytes(stage_docx.read_bytes())
         if out_pdf is not None:
             out_pdf.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(stage_pdf, out_pdf)
-            set_file_timestamps(out_pdf, meta.modified, meta.modified)
+            out_pdf.write_bytes(stage_pdf.read_bytes())
         return word_stats, page_map
     finally:
         shutil.rmtree(stage_root, ignore_errors=True)

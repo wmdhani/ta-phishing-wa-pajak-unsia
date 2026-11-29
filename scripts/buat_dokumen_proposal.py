@@ -321,9 +321,9 @@ def build_proposal_docx(docx_path: Path) -> None:
         [
             ("\u2022 ", False, False),
             ("Korpus Spesifik Perpajakan (260 baris seimbang)", True, False),
-            (": Kurasi dari ", False, False),
+            (": Rekonstruksi terkurasi dari ", False, False),
             ("65 dari 68 sumber publik", True, False),
-            (" yang dihimpun (sebagian besar terbit 2024\u20132026: ", False, False),
+            (" periode 2021\u20132026 (mayoritas 2024\u20132026: ", False, False),
             ("pajak.go.id", False, True),
             (
                 (
@@ -383,7 +383,7 @@ def build_proposal_docx(docx_path: Path) -> None:
             ("95,56%", True, False),
             (" (ROC-AUC ", False, False),
             ("0,9960", True, False),
-            ("; 20/21 pesan resmi lolos) dan ", False, False),
+            ("; 20/21 pesan aman \u2014 19 siaran resmi DJP dan 2 normal \u2014 lolos) dan ", False, False),
             ("98,17% F1-Score", True, False),
             (" pada 10-Fold CV 260 baris.", False, False),
         ],
