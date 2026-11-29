@@ -1,7 +1,7 @@
 # USULAN TOPIK DAN RANCANGAN TUGAS AKHIR
 
 **Program Studi**: PJJ Sistem Informasi  
-**Ketua Program Studi**: Vika Febri Muliati, S.Kom., M.Kom  
+**Ketua Program Studi**: Vika Febri Muliati, S.Kom., M.Kom.  
 **Institusi**: Universitas Siber Asia (UNSIA)  
 **Skema**: Tugas Akhir Prototype  
 
@@ -22,7 +22,7 @@
 ### 1. Latar Belakang Masalah
 Transformasi layanan digital perpajakan melalui sistem *Coretax* (`coretaxdjp.pajak.go.id`), aplikasi *M-Pajak*, serta *WhatsApp Blast* resmi Direktorat Jenderal Pajak (DJP) turut memicu maraknya kejahatan siber berbasis rekayasa sosial (*social engineering*) melalui WhatsApp. Pelaku mencatut identitas DJP dan Kantor Pelayanan Pajak (KPP) dengan narasi pemutakhiran data *Coretax*, pemadanan NIK-NPWP, surat tagihan tunggakan pajak, hingga pengiriman berkas berbahaya berformat *Android Package Kit* (`.apk`) dan tautan tiruan.
 
-Wajib pajak awam kerap kesulitan membedakan pesan resmi dari pesan penipuan karena pelaku meniru format surat dinas beserta istilah perpajakan sahih seperti kode *billing* dan EFIN. Di sisi lain, penyaringan spam konvensional yang hanya dilatih pada korpus SMS umum rentan mengalami bias kata kunci (*keyword bias*), sehingga pesan resmi DJP berisiko ikut terblokir. Selain itu, pemeriksaan melalui laman web terpisah masih merepotkan karena pengguna harus menyalin dan menempelkan (*copy-paste*) isi pesan satu per satu. Oleh karena itu, diperlukan komparasi model berbasis *Natural Language Processing* (NLP) dan *Machine Learning* (*Support Vector Machine* vs *Random Forest*) pada korpus seimbang yang disajikan melalui **REST API (FastAPI)**, **Ekstensi Peramban *WhatsApp Web* (Manifest V3)** dengan penjelasan indikator risiko berbahasa awam, serta **antarmuka web *Cek Pesan Pajak*** (`web/`).
+Wajib pajak awam kerap kesulitan membedakan pesan resmi dari pesan penipuan karena pelaku meniru format surat dinas beserta istilah perpajakan sahih seperti kode *billing* dan EFIN. Di sisi lain, penyaringan spam konvensional yang hanya dilatih pada korpus SMS umum rentan mengalami bias kata kunci (*keyword bias*), sehingga pesan resmi DJP berisiko ikut terblokir. Selain itu, pemeriksaan melalui laman web terpisah masih merepotkan karena pengguna harus menyalin dan menempelkan (*copy-paste*) isi pesan satu per satu. Oleh karena itu, diperlukan komparasi model berbasis *Natural Language Processing* (NLP) dan *Machine Learning* (*Support Vector Machine* vs *Random Forest*) pada korpus seimbang yang disajikan melalui **REST API (FastAPI)**, **Ekstensi Peramban *WhatsApp Web* (Manifest V3)** dengan penjelasan indikator risiko berbahasa awam, serta **antarmuka web *Cek Pesan Pajak*** (`app/frontend/`).
 
 ---
 
@@ -41,7 +41,7 @@ Ruang lingkup penelitian dibatasi pada:
 3. Tahapan praproses teks meliputi *case folding*, transformasi pola berkas `.apk` menjadi `token_apk`, transformasi tautan menjadi `token_url`, pembersihan karakter nonalfanumerik, *stopword removal*, dan *stemming* Sastrawi, dilanjutkan pembobotan **TF-IDF *n-gram* (1, 2)** maksimal 3.000 fitur.
 4. Algoritma yang dikomparasikan adalah *Support Vector Machine* (`LinearSVC`) dan *Random Forest Classifier* dengan deduplikasi lima teks Sastrawi identik menjadi 1.159 baris unik serta pembagian data terstratifikasi 80:20 (927 data latih dan 232 data uji).
 5. Evaluasi performa model diukur menggunakan *Confusion Matrix* (*Accuracy*, *Precision*, *Recall*, dan *F1-Score*), dengan fokus pada minimalisasi *False Negative* dan *False Positive*.
-6. Luaran (*outcome*) berupa purwarupa sistem terpadu target Tingkat Kesiapan Teknologi (**TKT level 6**) yang terdiri atas layanan inferensi **REST API (FastAPI)**, **Ekstensi Peramban *WhatsApp Web* (Manifest V3)** (tombol pemeriksaan langsung *Cek Pesan Pajak* dan lencana risiko pada gelembung obrolan serta jendela *popup* tanpa *copy-paste*), serta **antarmuka web *Cek Pesan Pajak*** (`web/`), dilengkapi lapisan *explainable detection* (bobot kata pemicu `LinearSVC` dalam bahasa sehari-hari, deteksi `.apk`/`token_apk`, dan verifikasi domain resmi `pajak.go.id`).
+6. Luaran (*outcome*) berupa purwarupa sistem terpadu target Tingkat Kesiapan Teknologi (**TKT level 6**) yang terdiri atas layanan inferensi **REST API (FastAPI)**, **Ekstensi Peramban *WhatsApp Web* (Manifest V3)** (tombol pemeriksaan langsung *Cek Pesan Pajak* dan lencana risiko pada gelembung obrolan serta jendela *popup* tanpa *copy-paste*), serta **antarmuka web *Cek Pesan Pajak*** (`app/frontend/`), dilengkapi lapisan *explainable detection* (bobot kata pemicu `LinearSVC` dalam bahasa sehari-hari, deteksi `.apk`/`token_apk`, dan verifikasi domain resmi `pajak.go.id`).
 
 ---
 

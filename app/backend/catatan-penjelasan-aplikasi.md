@@ -28,7 +28,7 @@
 
 ### B. "Otak" Pembersih Teks & Prediksi (`ml/eksperimen_baseline.py`, `app/backend/inference.py`, `app/backend/model_phishing_pajak.joblib`)
 - **Pembersihan teks yang konsisten:** Chat yang masuk dibersihkan dulu memakai fungsi yang persis sama seperti waktu melatih model. Kata berimbuhan dipotong ke kata dasar memakai Sastrawi, sedangkan `.apk` dan link website diganti jadi penanda khusus (`token_apk` dan `token_url`). File `.apk` diproses duluan sebelum link supaya file seperti `coretax.id.apk` tidak salah dianggap website.
-- **Model yang dipakai:** File `model_phishing_pajak.joblib` (sekitar 1,19 MB) berisi kamus TF-IDF 3.000 kata/frasa dan dua model: **LinearSVC terkalibrasi Platt** sebagai model utama, serta **Random Forest** sebagai pembanding. Model dimuat satu kali ke memori (`cache`), jadi setiap cek pesan hanya butuh hitungan belasan milidetik di lokal (sekitar `66 ms` di Railway).
+- **Model yang dipakai:** File `model_phishing_pajak.joblib` (sekitar 866 KB) berisi kamus TF-IDF 3.000 kata/frasa dan dua model: **LinearSVC terkalibrasi Platt** sebagai model utama, serta **Random Forest** sebagai pembanding. Model dimuat satu kali ke memori (`cache`), jadi setiap cek pesan hanya butuh hitungan belasan milidetik di lokal (sekitar `66 ms` di Railway).
 - **Hybrid AI + Aturan Pajak:**
   1. **Aturan `.apk`:** Jika ada lampiran `.apk`, risiko otomatis dipaksa menjadi **BAHAYA / SCAM**, karena DJP tidak pernah mengirim aplikasi lewat WhatsApp.
   2. **Aturan domain resmi `pajak.go.id`:** Sistem hanya mengakui domain yang persis `pajak.go.id` atau berakhiran `.pajak.go.id`. Jebakan seperti `pajak.go.id.verifikasi.xyz` tetap ditandai mencurigakan. Angka jam (`17.00`) atau nominal uang (`Rp1.500.000`) dijaga agar tidak salah dianggap alamat web.
