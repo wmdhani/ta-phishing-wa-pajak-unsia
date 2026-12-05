@@ -634,3 +634,26 @@ Reviu mendalam dan verifikasi ulang numerik penuh terhadap **BAB IV (`04-bab-4-h
 - **Regenerasi Proposal & Naskah:** Membangun ulang `02-proposal/usulan-judul-ta-wan-mirza-dhani-240101020194.docx` dan `.pdf` (`2` hlm., `606` kata; gelar pembimbing sesuai Excel `Novi Dian Nathasia, S.Kom, MMSI.`) serta mengekspor ulang `04-bab-4` (`7` hlm.), `06-lampiran` (`18` hlm.), dan `07-naskah-lengkap` (`59` hlm., **Bab I–V tetap tepat `30` hlm.**) lewat `scripts/ekspor_naskah_unsia.py`.
 - **Pembersihan Berkas Tak Terpakai & Bebas Sync OneDrive:** Menghapus permanen folder `.venv` (`376,09 MB` / `11.765` berkas; lingkungan kerja menggunakan `%LOCALAPPDATA%\venvs\ta-phishing-pajak-unsia`), `.pytest_cache`, `.ruff_cache`, seluruh `**/__pycache__`, `06-naskah-ta/docx/arsip-draf/`, `Wan Mirza Dhani_Tugas Akir_Progress 26112026.docx`, serta `Tugas Akhir_Bab 3.pdf`.
 - **Verifikasi Akhir:** `validate_unsia.py` (`0 ERROR, 0 WARNING`, sitasi `[1]`–`[36]` lengkap), `ruff check --no-cache` (`All checks passed!`), `pytest -q` (`29 passed`), audit rujukan gambar Markdown (`26/26` valid), audit rujukan PDF indeks (`31/31` valid), audit OOXML proposal dan naskah lengkap (`13` media tertanam, bebas galat TOC dan `M.M.S.I.`), serta kebersihan folder (`VENV_EXISTS=False`, `DIRTY_DIRS=0`, `DIRTY_FILES=0`, `WINWORD_COUNT=0`).
+
+---
+
+## 27. Revisi Final Bab I–V (Dampak Lapangan, Subbab 4.6, Penomoran Angka) dan Sinkronisasi Web Cek Pesan Pajak (6 Desember 2026)
+
+**Status Tahap Ini:** Seluruh revisi dosen pembimbing pada naskah Bab I–V dan sinkronisasi antarmuka web *Cek Pesan Pajak* telah diterapkan, diverifikasi, dan disiapkan untuk publikasi ke repositori serta layanan produksi Railway dan Render.
+
+### 27.1 Revisi Naskah TA & Versi Progres Bab I–IV
+- **Penguatan Bab IV & Penambahan Subbab 4.6 (`04-bab-4-hasil-dan-analisa.md`):**
+  - Memperluas pembahasan dampak algoritma terhadap masalah lapangan: keunggulan latih `110,89×` lebih cepat untuk pembaruan skrip *Coretax*, zona ragu `9,48%` vs `25,43%` dalam menekan *alert fatigue*, uji McNemar `p = 0,7266`, serta `20/21` pesan resmi DJP aman pada *subset* pajak.
+  - Menjelaskan penyelesaian masalah melalui Web *Cek Pesan Pajak* 3 tab (Subbab 4.5) serta Ekstensi *WhatsApp Web* (*Manifest V3*), dan menambahkan **Subbab 4.6 + Tabel 4.3** berupa matriks pemetaan `RM 1–3 → Tujuan 1–3 → Implementasi Bab III → Hasil Pengujian Bab IV → Dampak Penyelesaian Masalah`.
+- **Penyeragaman Penomoran & Ekspor Naskah (`00-bagian-awal` s.d. `05-bab-5`, `scripts/ekspor_naskah_unsia.py`):**
+  - Mengubah seluruh *bulleting* huruf (`a/b/c`) pada `00-bagian-awal` hingga `05-bab-5` menjadi penomoran angka `1. 2. 3.`.
+  - Memperbarui batas timeout otomasi Word COM pada `scripts/ekspor_naskah_unsia.py` (`120` → `360` detik), mengekspor ulang naskah lengkap (`59` halaman, **Bab I–V tetap tepat `30` halaman**) di `06-naskah-ta/pdf/07-naskah-lengkap/naskah-lengkap-tugas-akhir-ta-unsia.pdf`, serta menyediakan versi progres s.d. Bab IV di `06-naskah-ta/pdf/09-progres-bab-1-4/naskah-progres-bab-1-4-ta-unsia.pdf`.
+- **Verifikasi Naskah:** `validate_unsia.py` (`0 ERROR, 0 WARNING`), metrik gaya akademik (`9/9 LULUS`), dan audit OOXML lulus.
+
+### 27.2 Sinkronisasi Web *Cek Pesan Pajak* (`app/backend/`, `app/frontend/`, `tests/`)
+- **Pemeliharaan Struktur Utama:** Mempertahankan **3 tab utama pengguna awam** (`Cek Pesan`, `Web Resmi & Ciri Scam`, `Darurat .apk`) agar tetap selaras dengan Bab III (3.4), Bab IV (4.5), dan Gambar 4.3.
+- **Pembaruan REST API (`app/backend/api.py`):** Memperkaya `GET /api/academic-summary` secara aditif dengan metrik latensi lengkap (`direct_mean_ms`, `direct_p95_ms`, `api_p95_ms`, `api_max_ms`, `cold_bundle_load_ms`, `batch_total_ms`), `verification_summary` (`29/29` Pytest, `7,88` dtk), `period: "November 2026"`, serta `research_synthesis` (matriks RM 1–3 Tabel 4.3 dan kondisi nyata Tabel 4.2) tanpa menambah ketergantungan berkas di `Dockerfile`.
+- **Pembaruan Modal Info Akademik (`app/frontend/index.html`, `app/frontend/app.js`, `app/frontend/styles.css`, aset `?v=3.1`):**
+  - Mengembangkan modal menjadi **4 sub-tab** (`Ringkasan Riset`, `Matriks RM & Dampak`, `Inspeksi XAI`, `Simulasi Ekstensi`) dengan 6 kartu metrik final Bab IV, tabel evaluasi 8 kolom (12 baris inti / 21 baris lengkap) yang aksesibel (`role="region"`, `tabindex="0"`, `thead` sticky), serta catatan aturan hibrida Bab III (3.4) pada tab XAI.
+  - Menyelaraskan dokumentasi pendamping pada `app/backend/catatan-penjelasan-aplikasi.md` dan memperbarui asersi pada `tests/test_prototipe_api.py`.
+- **Verifikasi Kode & API:** `ruff check app/ tests/` (`All checks passed!`), `pytest -q` (`29 passed`), `node --check app/frontend/app.js` (exit `0`), dan smoke test `TestClient` pada `/`, `/simulasi-wa`, dan `/api/academic-summary` (`HTTP 200`).

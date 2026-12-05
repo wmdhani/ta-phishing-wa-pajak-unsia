@@ -2291,7 +2291,7 @@ try {{
         text=True,
         encoding="utf-8",
         errors="replace",
-        timeout=120,
+        timeout=360,
     )
     if res.returncode != 0:
         raise RuntimeError(
