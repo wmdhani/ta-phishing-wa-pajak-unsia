@@ -26,7 +26,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="/static/styles.css?v=3.0" />
+  <link rel="stylesheet" href="/static/styles.css?v=3.1" />
 </head>
 <body>
   <a class="skip-link" href="#main-workspace">Lewati ke area pemeriksaan</a>
@@ -450,6 +450,18 @@
         </button>
         <button
           type="button"
+          id="acad-tab-btn-matrix"
+          class="acad-tab"
+          role="tab"
+          data-acad-tab="matrix"
+          aria-controls="acad-panel-matrix"
+          aria-selected="false"
+          tabindex="-1"
+        >
+          Matriks RM &amp; Dampak
+        </button>
+        <button
+          type="button"
           id="acad-tab-btn-inspector"
           class="acad-tab"
           role="tab"
@@ -485,6 +497,14 @@
           <p class="dialog-loading">Memuat ringkasan riset...</p>
         </div>
         <div
+          id="acad-panel-matrix"
+          class="acad-panel"
+          role="tabpanel"
+          aria-labelledby="acad-tab-btn-matrix"
+          data-acad-panel="matrix"
+          hidden
+        ></div>
+        <div
           id="acad-panel-inspector"
           class="acad-panel"
           role="tabpanel"
@@ -504,6 +524,6 @@
     </div>
   </dialog>
 
-  <script src="/static/app.js?v=3.0"></script>
+  <script src="/static/app.js?v=3.1"></script>
 </body>
 </html>

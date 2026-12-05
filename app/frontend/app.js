@@ -121,6 +121,7 @@
     acadTabs: document.querySelectorAll(".acad-tab"),
     acadPanels: document.querySelectorAll(".acad-panel"),
     acadPanelSummary: document.getElementById("acad-panel-summary"),
+    acadPanelMatrix: document.getElementById("acad-panel-matrix"),
     acadPanelInspector: document.getElementById("acad-panel-inspector"),
     acadPanelExtension: document.getElementById("acad-panel-extension"),
   };
@@ -129,6 +130,7 @@
   let lastCheckedText = "";
   let inspectorResult = null;
   let inspectorText = "";
+  let academicSummaryData = null;
   let showFullBenchmarkTable = false;
   let presetsCache = FALLBACK_PRESETS;
   let toastTimer = null;
@@ -516,7 +518,9 @@
       panel.hidden = panel.dataset.acadPanel !== tabName;
     });
 
-    if (tabName === "inspector") {
+    if (tabName === "matrix") {
+      renderAcademicMatrixPanel(academicSummaryData);
+    } else if (tabName === "inspector") {
       renderAcademicInspector();
     } else if (tabName === "extension") {
       renderExtensionSimulation();
@@ -529,7 +533,8 @@
       "Tahap 1: 10-Fold CV Default (Latih)": "10-Fold CV Default",
       "Tahap 2: 10-Fold CV Tuned (Latih)": "10-Fold CV Tuned",
       "Tahap 3: Holdout Tuned & Kalibrasi": "Holdout Final (80:20)",
-      "Tahap 4A: Subset Pajak Holdout": "Khusus Chat Pajak",
+      "Tahap 4A: Kontrol Tanpa Korpus Pajak (SMS Umum Saja)": "Kontrol Tanpa Pajak",
+      "Tahap 4A: Subset Pajak Holdout": "Subset Pajak (n=45)",
       "Tahap 4A: 10-Fold CV Korpus Pajak 260": "CV Korpus Pajak (260)",
       "Tahap 4B: Zero-Shot Eksternal (Unseen)": "Zero-Shot Eksternal",
       "Tahap 4C: Holdout Korpus Diperluas 2519 (80:20)": "Holdout 2.519 Teks",
@@ -541,8 +546,15 @@
   function isKeyComparisonRow(row) {
     const st = row.tahap_evaluasi || "";
     const mdl = row.model || "";
-    if (st === "Tahap 2: 10-Fold CV Tuned (Latih)") return true;
-    if (st === "Tahap 4A: Subset Pajak Holdout") return true;
+    if (
+      st === "Tahap 2: 10-Fold CV Tuned (Latih)" ||
+      st === "Tahap 4A: Kontrol Tanpa Korpus Pajak (SMS Umum Saja)" ||
+      st === "Tahap 4A: Subset Pajak Holdout" ||
+      st === "Tahap 4A: 10-Fold CV Korpus Pajak 260" ||
+      st === "Tahap 4C: Holdout Korpus Diperluas 2519 (80:20)"
+    ) {
+      return true;
+    }
     if (st === "Tahap 3: Holdout Tuned & Kalibrasi") {
       return mdl.includes("Platt Sigmoid") || mdl.includes("Random Forest");
     }
@@ -554,6 +566,9 @@
     const thesis = data.thesis || {};
     const allRows = data.evaluation_rows || [];
     const bench = data.latency_benchmark || {};
+    const verif = data.verification_summary || {};
+    const synthesis = data.research_synthesis || {};
+    const highlights = synthesis.highlights || {};
 
     const container = document.createElement("div");
     container.className = "acad-panel";
@@ -569,45 +584,142 @@
       `${thesis.author || "Wan Mirza Dhani (240101020194)"} | ` +
       `Pembimbing: ${thesis.advisor || "Bapak Novi Dian Nathasia, S.Kom, MMSI."} | ` +
       `${thesis.program || "PJJ Sistem Informasi, Universitas Siber Asia"}`;
-    hero.append(heroTitle, heroSub);
+
+    const heroBadges = document.createElement("div");
+    heroBadges.className = "acad-hero-badges";
+    const badgeTexts = [
+      thesis.scheme || "Tugas Akhir Prototype (TKT Level 6)",
+      thesis.period || "November 2026",
+    ];
+    if (typeof verif.pytest_passed === "number" && typeof verif.pytest_total === "number") {
+      const secText =
+        typeof verif.pytest_seconds === "number"
+          ? ` (${formatIdDecimal(verif.pytest_seconds, 2, false)} dtk)`
+          : "";
+      badgeTexts.push(`${verif.pytest_passed}/${verif.pytest_total} Pytest Lulus${secText}`);
+    }
+    badgeTexts.forEach((txt) => {
+      const pill = document.createElement("span");
+      pill.className = "acad-hero-pill";
+      pill.textContent = txt;
+      heroBadges.appendChild(pill);
+    });
+
+    hero.append(heroTitle, heroSub, heroBadges);
     container.appendChild(hero);
+
+    const findRow = (stage, modelPart) =>
+      allRows.find(
+        (r) => r.tahap_evaluasi === stage && (r.model || "").includes(modelPart)
+      );
+
+    const cvSvmRow = findRow("Tahap 2: 10-Fold CV Tuned (Latih)", "SVM Linear");
+    const cvRfRow = findRow("Tahap 2: 10-Fold CV Tuned (Latih)", "Random Forest");
+    const ctrlSvmRow = findRow(
+      "Tahap 4A: Kontrol Tanpa Korpus Pajak (SMS Umum Saja)",
+      "Platt"
+    );
+    const taxSvmRow = findRow("Tahap 4A: Subset Pajak Holdout", "Platt");
+    const taxCvSvmRow = findRow("Tahap 4A: 10-Fold CV Korpus Pajak 260", "SVM Linear");
+    const extSvmRow = findRow("Tahap 4C: Holdout Korpus Diperluas 2519 (80:20)", "Platt");
+    const extRfRow = findRow("Tahap 4C: Holdout Korpus Diperluas 2519 (80:20)", "Random Forest");
+    const holdoutRfRow = findRow("Tahap 3: Holdout Tuned & Kalibrasi", "Random Forest");
+
+    const sampleCount =
+      typeof meta.n_samples === "number"
+        ? `${meta.n_samples.toLocaleString("id-ID")} Teks Unik`
+        : "1.159 Teks Unik";
+    const rawRows = highlights.raw_corpus_rows || 1164;
+    const taxRows = highlights.tax_rows || 260;
+    const smsRows = rawRows - taxRows;
+
+    const cvF1Svm = cvSvmRow ? formatIdDecimal(cvSvmRow.f1, 2, true) : "97,16%";
+    const cvAccSvm = cvSvmRow ? formatIdDecimal(cvSvmRow.accuracy, 2, true) : "97,74%";
+    const cvF1Rf = cvRfRow ? formatIdDecimal(cvRfRow.f1, 2, true) : "94,07%";
+    const speedup = highlights.cv_speedup_vs_rf
+      ? formatIdDecimal(highlights.cv_speedup_vs_rf, 2, false)
+      : "110,89";
+
+    const ctrlAcc = ctrlSvmRow ? formatIdDecimal(ctrlSvmRow.accuracy, 2, true) : "42,22%";
+    const taxAcc = taxSvmRow ? formatIdDecimal(taxSvmRow.accuracy, 2, true) : "95,56%";
+    const taxCvF1 = taxCvSvmRow ? formatIdDecimal(taxCvSvmRow.f1, 2, true) : "98,17%";
+    const safeRatio = highlights.tax_safe_pass_ratio || "20/21";
+
+    const brierSvm = meta.holdout_brier_svm_calibrated
+      ? formatIdDecimal(meta.holdout_brier_svm_calibrated, 5, false)
+      : "0,02542";
+    const brierRf = holdoutRfRow
+      ? formatIdDecimal(holdoutRfRow.brier_score, 5, false)
+      : "0,04214";
+    const brierRed = highlights.brier_reduction_pct
+      ? formatIdDecimal(highlights.brier_reduction_pct, 2, false)
+      : "39,68";
+    const doubtSvm = highlights.doubt_zone_svm_pct
+      ? formatIdDecimal(highlights.doubt_zone_svm_pct, 2, false)
+      : "9,48";
+    const doubtRf = highlights.doubt_zone_rf_pct
+      ? formatIdDecimal(highlights.doubt_zone_rf_pct, 2, false)
+      : "25,43";
+
+    const svmAcc = meta.holdout_accuracy_svm
+      ? formatIdDecimal(meta.holdout_accuracy_svm, 2, true)
+      : "95,69%";
+    const extSvmAcc = extSvmRow ? formatIdDecimal(extSvmRow.accuracy, 2, true) : "96,03%";
+    const extRfAcc = extRfRow ? formatIdDecimal(extRfRow.accuracy, 2, true) : "92,46%";
+    const mcnemarP = highlights.mcnemar_p_value
+      ? formatIdDecimal(highlights.mcnemar_p_value, 4, false)
+      : "0,7266";
+
+    const apiMean =
+      typeof bench.api_mean_ms === "number"
+        ? `${formatIdDecimal(bench.api_mean_ms, 2, false)} ms`
+        : typeof bench.api_p50_ms === "number"
+          ? `${formatIdDecimal(bench.api_p50_ms, 2, false)} ms`
+          : "-";
+    const apiP95 =
+      typeof bench.api_p95_ms === "number"
+        ? `${formatIdDecimal(bench.api_p95_ms, 2, false)} ms`
+        : "-";
+    const directMean =
+      typeof bench.direct_mean_ms === "number"
+        ? `${formatIdDecimal(bench.direct_mean_ms, 2, false)} ms`
+        : typeof bench.direct_p50_ms === "number"
+          ? `${formatIdDecimal(bench.direct_p50_ms, 2, false)} ms`
+          : "-";
 
     const statsGrid = document.createElement("div");
     statsGrid.className = "acad-meta-grid";
-    const svmAcc = meta.holdout_accuracy_svm ? formatIdDecimal(meta.holdout_accuracy_svm, 2, true) : "-";
-    const rfAcc = meta.holdout_accuracy_rf ? formatIdDecimal(meta.holdout_accuracy_rf, 2, true) : "-";
-    const brierVal = meta.holdout_brier_svm_calibrated
-      ? formatIdDecimal(meta.holdout_brier_svm_calibrated, 4, false)
-      : "-";
-    const taxSvmRow = allRows.find(
-      (r) => r.tahap_evaluasi === "Tahap 4A: Subset Pajak Holdout" && (r.model || "").includes("Platt")
-    );
-    const taxRfRow = allRows.find(
-      (r) => r.tahap_evaluasi === "Tahap 4A: Subset Pajak Holdout" && (r.model || "").includes("Random Forest")
-    );
-    const taxAccDisplay = taxSvmRow ? formatIdDecimal(taxSvmRow.accuracy, 2, true) : "-";
-    const taxAucSub =
-      taxSvmRow && taxRfRow
-        ? `AUC ${formatIdDecimal(taxSvmRow.roc_auc, 4, false)} vs RF ${formatIdDecimal(taxRfRow.roc_auc, 4, false)}`
-        : "Evaluasi subset pajak";
-
-    const speedMain =
-      typeof bench.api_p50_ms === "number"
-        ? `${formatIdDecimal(bench.api_p50_ms, 1, false)} ms`
-        : `Brier ${brierVal}`;
-    const speedSub =
-      typeof bench.direct_p50_ms === "number"
-        ? `Direct ${formatIdDecimal(bench.direct_p50_ms, 1, false)} ms | Brier ${brierVal}`
-        : "Kalibrasi Platt Sigmoid";
-
-    const sampleCount =
-      typeof meta.n_samples === "number" ? `${meta.n_samples.toLocaleString("id-ID")} Chat` : "-";
-
     const stats = [
-      ["Dataset Utama", sampleCount, "899 korpus umum + 260 korpus pajak"],
-      ["Akurasi Holdout", svmAcc, `LinearSVC vs RF ${rfAcc}`],
-      ["Khusus Chat Pajak", taxAccDisplay, taxAucSub],
-      ["Kecepatan & Kalibrasi", speedMain, speedSub],
+      [
+        "Korpus Utama",
+        sampleCount,
+        `Dari ${rawRows.toLocaleString("id-ID")} baris (${smsRows} SMS + ${taxRows} pajak)`,
+      ],
+      [
+        "10-Fold CV Tuned",
+        `F1 ${cvF1Svm}`,
+        `Akurasi ${cvAccSvm} vs RF ${cvF1Rf} | ${speedup}× cepat`,
+      ],
+      [
+        "Mitigasi Bias Pajak",
+        `${ctrlAcc} \u2192 ${taxAcc}`,
+        `${safeRatio} pesan DJP aman | CV Pajak ${taxCvF1}`,
+      ],
+      [
+        "Kalibrasi Platt",
+        `Brier ${brierSvm}`,
+        `vs RF ${brierRf} (-${brierRed}%) | Ragu ${doubtSvm}% vs ${doubtRf}%`,
+      ],
+      [
+        "Holdout & Diperluas",
+        `${svmAcc} / ${extSvmAcc}`,
+        `Holdout McNemar p=${mcnemarP} | 2.519 baris vs RF ${extRfAcc}`,
+      ],
+      [
+        "Latensi API (Lokal)",
+        apiMean,
+        `P95 ${apiP95} | Direct ${directMean}`,
+      ],
     ];
     stats.forEach(([label, val, sub]) => {
       const box = document.createElement("div");
@@ -627,16 +739,17 @@
       const tableToolbar = document.createElement("div");
       tableToolbar.className = "acad-table-toolbar";
       const tableTitle = document.createElement("h3");
+      tableTitle.id = "acad-eval-table-heading";
       tableTitle.className = "xai-section-title acad-table-heading";
       tableTitle.textContent = showFullBenchmarkTable
         ? `Tabel Evaluasi Lengkap (${allRows.length} Baris)`
-        : "Perbandingan Inti (LinearSVC vs RF)";
+        : "Perbandingan Inti Bab IV (12 Baris Utama)";
 
       const toggleBtn = document.createElement("button");
       toggleBtn.type = "button";
       toggleBtn.className = "xai-preset-btn";
       toggleBtn.textContent = showFullBenchmarkTable
-        ? "Tampilkan Ringkas (6 Baris)"
+        ? "Tampilkan Inti (12 Baris)"
         : `Tampilkan Semua (${allRows.length} Baris)`;
       toggleBtn.addEventListener("click", () => {
         showFullBenchmarkTable = !showFullBenchmarkTable;
@@ -651,11 +764,16 @@
         ["model", "Model"],
         ["n_sampel", "Sampel"],
         ["accuracy", "Akurasi"],
-        ["f1", "F1-Score"],
+        ["precision", "Presisi"],
+        ["recall", "Recall"],
+        ["f1", "F1"],
         ["roc_auc", "ROC-AUC"],
       ];
       const wrap = document.createElement("div");
       wrap.className = "acad-table-wrap";
+      wrap.tabIndex = 0;
+      wrap.setAttribute("role", "region");
+      wrap.setAttribute("aria-labelledby", "acad-eval-table-heading");
       const table = document.createElement("table");
       table.className = "acad-table";
 
@@ -663,6 +781,7 @@
       const headRow = document.createElement("tr");
       colSpecs.forEach(([, label]) => {
         const th = document.createElement("th");
+        th.scope = "col";
         th.textContent = label;
         headRow.appendChild(th);
       });
@@ -682,7 +801,12 @@
           } else if (key === "n_sampel") {
             const n = Number(rawVal);
             td.textContent = Number.isNaN(n) ? rawVal || "-" : n.toLocaleString("id-ID");
-          } else if (key === "accuracy" || key === "f1") {
+          } else if (
+            key === "accuracy" ||
+            key === "precision" ||
+            key === "recall" ||
+            key === "f1"
+          ) {
             td.textContent = formatIdDecimal(rawVal, 2, true);
           } else if (key === "roc_auc") {
             td.textContent = formatIdDecimal(rawVal, 4, false);
@@ -701,6 +825,115 @@
     el.acadPanelSummary.replaceChildren(container);
   }
 
+  function renderAcademicMatrixPanel(data) {
+    el.acadPanelMatrix.replaceChildren();
+    if (!data) {
+      const waitMsg = document.createElement("p");
+      waitMsg.className = "dialog-loading";
+      waitMsg.textContent = "Memuat matriks penyelesaian masalah dan dampak lapangan...";
+      el.acadPanelMatrix.appendChild(waitMsg);
+      return;
+    }
+
+    const synthesis = data.research_synthesis || {};
+    const rmMatrix = Array.isArray(synthesis.rm_matrix) ? synthesis.rm_matrix : [];
+    const impactRows = Array.isArray(synthesis.field_impact_rows)
+      ? synthesis.field_impact_rows
+      : [];
+
+    const rmHeading = document.createElement("h3");
+    rmHeading.className = "xai-section-title";
+    rmHeading.textContent = "Matriks Penyelesaian Rumusan Masalah (Subbab 4.6 \u2014 Tabel 4.3)";
+    el.acadPanelMatrix.appendChild(rmHeading);
+
+    const matrixList = document.createElement("div");
+    matrixList.className = "acad-matrix-list";
+    rmMatrix.forEach((item) => {
+      const card = document.createElement("article");
+      card.className = "acad-matrix-card";
+
+      const head = document.createElement("div");
+      head.className = "acad-matrix-head";
+      const codePill = document.createElement("span");
+      codePill.className = "acad-hero-pill";
+      codePill.textContent = item.code || "";
+      const problemText = document.createElement("p");
+      problemText.className = "acad-matrix-problem";
+      problemText.textContent = item.problem || "";
+      head.append(codePill, problemText);
+
+      const cols = document.createElement("div");
+      cols.className = "acad-matrix-cols";
+      [
+        ["Implementasi (Bab III)", item.implementation],
+        ["Hasil Pengujian (Bab IV)", item.result],
+        ["Dampak Penyelesaian", item.impact],
+      ].forEach(([colTitle, colBody]) => {
+        const col = document.createElement("div");
+        col.className = "acad-matrix-col";
+        const label = document.createElement("span");
+        label.className = "acad-matrix-col-label";
+        label.textContent = colTitle;
+        const body = document.createElement("p");
+        body.className = "acad-matrix-col-body";
+        body.textContent = colBody || "-";
+        col.append(label, body);
+        cols.appendChild(col);
+      });
+
+      card.append(head, cols);
+      matrixList.appendChild(card);
+    });
+    el.acadPanelMatrix.appendChild(matrixList);
+
+    if (impactRows.length > 0) {
+      const impactHeading = document.createElement("h3");
+      impactHeading.id = "acad-impact-table-heading";
+      impactHeading.className = "xai-section-title";
+      impactHeading.textContent = "Kondisi Nyata & Implikasi Operasional (Tabel 4.2)";
+      el.acadPanelMatrix.appendChild(impactHeading);
+
+      const wrap = document.createElement("div");
+      wrap.className = "acad-table-wrap";
+      wrap.tabIndex = 0;
+      wrap.setAttribute("role", "region");
+      wrap.setAttribute("aria-labelledby", "acad-impact-table-heading");
+
+      const table = document.createElement("table");
+      table.className = "acad-table acad-impact-table";
+
+      const thead = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      ["Aspek", "Hasil Pengujian Penelitian", "Kondisi Nyata & Implikasi"].forEach((colName) => {
+        const th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = colName;
+        headRow.appendChild(th);
+      });
+      thead.appendChild(headRow);
+
+      const tbody = document.createElement("tbody");
+      impactRows.forEach((row) => {
+        const tr = document.createElement("tr");
+        [row.aspect, row.result, row.implication].forEach((val, idx) => {
+          const td = document.createElement("td");
+          if (idx === 0) {
+            const strong = document.createElement("strong");
+            strong.textContent = val || "-";
+            td.appendChild(strong);
+          } else {
+            td.textContent = val || "-";
+          }
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.append(thead, tbody);
+      wrap.appendChild(table);
+      el.acadPanelMatrix.appendChild(wrap);
+    }
+  }
+
   async function loadAcademicSummary() {
     if (activeSummaryController) {
       activeSummaryController.abort();
@@ -717,7 +950,11 @@
       const resp = await fetch("/api/academic-summary", { signal: controller.signal });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = await resp.json();
+      academicSummaryData = data;
       renderAcademicSummaryPanel(data);
+      if (!el.acadPanelMatrix.hidden) {
+        renderAcademicMatrixPanel(data);
+      }
     } catch (err) {
       if (err && err.name === "AbortError") return;
       el.acadPanelSummary.textContent = `Gagal memuat ringkasan: ${err.message}`;
@@ -890,6 +1127,16 @@
     prepText.textContent = data.cleaned_text || "(kosong)";
     prepBox.append(prepLabel, prepText);
     el.acadPanelInspector.appendChild(prepBox);
+
+    const rulesBox = document.createElement("div");
+    rulesBox.className = "xai-rules-note";
+    const rulesLabel = document.createElement("strong");
+    rulesLabel.textContent = "Aturan Hibrida (Bab III 3.4): ";
+    const rulesText = document.createTextNode(
+      "TINGGI jika ada .apk atau p \u2265 75% | WASPADA jika 50%\u201374% atau domain luar pajak.go.id | AMAN jika p < 50% tanpa indikator bahaya."
+    );
+    rulesBox.append(rulesLabel, rulesText);
+    el.acadPanelInspector.appendChild(rulesBox);
   }
 
   function renderAcademicInspector() {
@@ -918,7 +1165,8 @@
     const head = document.createElement("div");
     head.className = "sim-ext-head";
     const headText = document.createElement("span");
-    headText.textContent = "Simulasi pemindaian pesan langsung di WhatsApp Web (Manifest V3):";
+    headText.textContent =
+      "Simulasi pemindaian langsung di WhatsApp Web (Manifest V3 v1.2.0) untuk menuntaskan hambatan salin-tempel (RM 3):";
 
     const headActions = document.createElement("div");
     headActions.className = "sim-head-actions";

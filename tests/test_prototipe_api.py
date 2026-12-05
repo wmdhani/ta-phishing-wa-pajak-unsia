@@ -144,6 +144,11 @@ def test_web_ui_and_supporting_endpoints() -> None:
     home = client.get("/")
     assert home.status_code == 200
     assert "Cek Pesan Pajak" in home.text
+    assert "Cek Pesan" in home.text
+    assert "Web Resmi &amp; Ciri Scam" in home.text
+    assert "Darurat .apk" in home.text
+    assert "acad-tab-btn-matrix" in home.text
+    assert "Matriks RM &amp; Dampak" in home.text
     assert home.headers.get("x-content-type-options") == "nosniff"
     assert home.headers.get("x-frame-options") == "SAMEORIGIN"
     assert home.headers.get("referrer-policy") == "strict-origin-when-cross-origin"
@@ -344,8 +349,28 @@ def test_missing_model_returns_503_without_path_leak(monkeypatch: pytest.MonkeyP
 def test_academic_summary_latency_benchmark() -> None:
     resp = client.get("/api/academic-summary")
     assert resp.status_code == 200
-    bench = resp.json()["latency_benchmark"]
-    for key in ("direct_p50_ms", "api_p50_ms", "api_mean_ms", "batch_avg_ms"):
+    payload = resp.json()
+    assert payload["thesis"]["period"] == "November 2026"
+
+    bench = payload["latency_benchmark"]
+    for key in (
+        "direct_mean_ms",
+        "direct_p50_ms",
+        "direct_p95_ms",
+        "api_p50_ms",
+        "api_mean_ms",
+        "api_p95_ms",
+        "cold_bundle_load_ms",
+        "batch_avg_ms",
+    ):
         assert key in bench
         assert isinstance(bench[key], float)
         assert bench[key] > 0
+
+    verif = payload["verification_summary"]
+    assert verif["pytest_passed"] == 29
+    assert verif["pytest_total"] == 29
+
+    synthesis = payload["research_synthesis"]
+    assert len(synthesis["rm_matrix"]) == 3
+    assert len(synthesis["field_impact_rows"]) == 4
