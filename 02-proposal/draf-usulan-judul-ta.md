@@ -10,7 +10,7 @@
 ### Data Mahasiswa dan Pembimbing
 * **Nama Mahasiswa**: Wan Mirza Dhani
 * **NIM**: 240101020194
-* **Dosen Pembimbing**: Novi Dian Nathasia, S.Kom, MMSI.
+* **Dosen Pembimbing**: Novi Dian Nathasia, S.Kom., MMSI.
 
 ---
 
@@ -37,7 +37,7 @@ Mengacu pada ketentuan kaidah sebab-akibat Pedoman Penulisan Tugas Akhir UNSIA:
 ### 3. Batasan Masalah
 Ruang lingkup penelitian dibatasi pada:
 1. Objek penelitian adalah klasifikasi biner teks pesan singkat berbahasa Indonesia dengan kelas `1` (*phishing/fraud*) dan kelas `0` (aman/resmi perpajakan).
-2. Sumber data murni memanfaatkan korpus publik terbuka tanpa data rahasia internal instansi, yaitu **1.164 baris dataset gabungan utama** yang memadukan **904 baris** korpus SMS berbahasa Indonesia (Rahmi & Wibisono, dari total 1.143 baris setelah mengeksklusi 239 pesan promo/operator) dan **260 baris** korpus spesifik perpajakan seimbang (130 pesan *phishing* dari 12 kategori modus dan 130 pesan resmi/normal dari 10 kategori layanan) yang direkonstruksi secara terkurasi dari **65 dari 68 sumber publik** periode 2021–2026 (mayoritas terbit 2024–2026).
+2. Sumber data murni memanfaatkan korpus publik terbuka tanpa data rahasia internal instansi, yaitu **1.164 baris dataset gabungan utama** yang memadukan **904 baris** korpus SMS berbahasa Indonesia (Rahmi; berlisensi CC BY-SA 4.0 bersama pembimbing Yudi Wibisono, dari total 1.143 baris setelah mengeksklusi 239 pesan promo/operator) dan **260 baris** korpus spesifik perpajakan seimbang (130 pesan *phishing* dari 12 kategori modus dan 130 pesan resmi/normal dari 10 kategori layanan) yang direkonstruksi secara terkurasi dari **65 dari 68 sumber publik** periode 2021–2026 (mayoritas terbit 2024–2026).
 3. Tahapan praproses teks meliputi *case folding*, transformasi pola berkas `.apk` menjadi `token_apk`, transformasi tautan menjadi `token_url`, pembersihan karakter nonalfanumerik, *stopword removal*, dan *stemming* Sastrawi, dilanjutkan pembobotan **TF-IDF *n-gram* (1, 2)** maksimal 3.000 fitur.
 4. Algoritma yang dikomparasikan adalah *Support Vector Machine* (`LinearSVC`) dan *Random Forest Classifier* dengan deduplikasi lima teks Sastrawi identik menjadi 1.159 baris unik serta pembagian data terstratifikasi 80:20 (927 data latih dan 232 data uji).
 5. Evaluasi performa model diukur menggunakan *Confusion Matrix* (*Accuracy*, *Precision*, *Recall*, dan *F1-Score*), dengan fokus pada minimalisasi *False Negative* dan *False Positive*.

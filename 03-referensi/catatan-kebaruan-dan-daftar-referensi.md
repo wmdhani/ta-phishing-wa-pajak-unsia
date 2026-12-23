@@ -1,4 +1,4 @@
-# Catatan Kebaruan, Matriks Penelitian Terdahulu & Daftar Referensi (`[1]`-`[36]`)
+# Catatan Kebaruan, Matriks Penelitian Terdahulu & Daftar Referensi (`[1]`-`[37]`)
 
 **Judul Tugas Akhir:**
 > *"Komparasi Algoritma Support Vector Machine dan Random Forest dalam Deteksi Pesan Phishing WhatsApp Mengatasnamakan Otoritas Perpajakan"*
@@ -52,7 +52,7 @@ Sintesis dari 16 penelitian di atas memetakan 4 kesenjangan utama yang dijawab s
 
 ---
 
-## 3. Ringkasan Referensi Primer Landasan Metode, Evaluasi & Kesiapterapan (`[25]`-`[36]`)
+## 3. Ringkasan Referensi Primer Landasan Metode, Evaluasi & Kesiapterapan (`[25]`-`[37]`)
 
 | No | Sitasi Ringkas | Peran & Konsep Kunci untuk Bab II Landasan Metode | Verifikasi API & Ketersediaan Berkas |
 | :---: | :--- | :--- | :--- |
@@ -67,13 +67,14 @@ Sintesis dari 16 penelitian di atas memetakan 4 kesenjangan utama yang dijawab s
 | `[33]` | Salton & Buckley (1988), *Term-weighting approaches* | Rumusan pembobotan term **TF-IDF** (*Term Frequency - Inverse Document Frequency*) beserta normalisasi *Euclidean* L2 pada representasi ruang vektor teks (`TfidfVectorizer` pada `scikit-learn 1.9.1` menambah variasi halus IDF `+1`). | Crossref & OpenAlex terverifikasi (`doi: 10.1016/0306-4573(88)90021-0`, Elsevier *closed access*). |
 | `[34]` | Kohavi (1995), *Cross-validation and bootstrap* | Bukti empiris perbandingan *holdout*, *bootstrap*, dan *k-fold cross-validation*; merekomendasikan **Stratified 10-Fold Cross-Validation** karena menekan bias sekaligus varians estimasi akurasi pada pemilihan model (*model selection*). | OpenAlex & arsip resmi IJCAI terverifikasi; PDF OA 7 hlm. tersimpan. |
 | `[35]` | Sokolova & Lapalme (2009), *Performance measures* | Taksonomi dan formula baku evaluasi klasifikasi biner dari matriks konfusi (*TP, FP, TN, FN*): *Accuracy*, *Precision*, *Recall* (*Sensitivity*), *F1-Score*, serta analisis kurva diskriminasi dan metrik kalibrasi. | Crossref & OpenAlex terverifikasi (`doi: 10.1016/j.ipm.2009.03.002`, Elsevier *closed access*). |
-| `[36]` | Saragih (2024), *Indonesian SMS Spam Classifier Dataset* | Korpus publik 690 baris (`348` biner dipakai, menyisakan 94 pesan eksternal unik pada pengujian lintas korpus bersama Theodorus dkk. `[7]`). | GitHub MIT (`Sctian514/Indonesian-sms-spam-classifier`); CSV lokal tersimpan. |
+| `[36]` | Caruana & Niculescu-Mizil (2004), *Data mining in metric space* | Landasan empiris pemilihan metrik berbasis peringkat dan kalibrasi probabilitas (*Average Precision / PR-AUC*, *Squared Error / Brier Score*, dan *Cross Entropy / Log Loss*) sebagai pelengkap *ROC-AUC*. | Semantic Scholar & ACM DL terverifikasi (`doi: 10.1145/1014052.1014063`, *closed access*). |
+| `[37]` | Saragih (2024), *Indonesian SMS Spam Classifier Dataset* | Korpus publik 690 baris (`348` biner dipakai, menyisakan 94 pesan eksternal unik pada pengujian lintas korpus bersama Theodorus dkk. `[7]`). | GitHub MIT (`Sctian514/Indonesian-sms-spam-classifier`); CSV lokal tersimpan. |
 
 ---
 
-## 4. Daftar Pustaka Terpadu Format IEEE (`[1]`-`[36]`)
+## 4. Daftar Pustaka Terpadu Format IEEE (`[1]`-`[37]`)
 
-Penomoran `[1]`-`[24]` mengacu pada Bab I Pendahuluan, sedangkan `[25]`-`[36]` menjadi referensi primer khusus **Bab II Landasan Metode** dan bab-bab berikutnya.
+Penomoran `[1]`-`[24]` mengacu pada Bab I Pendahuluan, sedangkan `[25]`-`[37]` menjadi referensi primer khusus **Bab II Landasan Metode** dan bab-bab berikutnya.
 
 [1] Waluyo and N. A. Wijayanti, *Perpajakan Indonesia*, ed. ke-13. Jakarta: Salemba Empat, 2026, ISBN 978-623-181-149-3.
 
@@ -145,4 +146,6 @@ Penomoran `[1]`-`[24]` mengacu pada Bab I Pendahuluan, sedangkan `[25]`-`[36]` m
 
 [35] M. Sokolova and G. Lapalme, “A systematic analysis of performance measures for classification tasks,” *Information Processing & Management*, vol. 45, no. 4, pp. 427-437, Jul. 2009, doi: 10.1016/j.ipm.2009.03.002.
 
-[36] S. C. Saragih, “Indonesian SMS Spam Classifier Dataset,” *GitHub Repository*, 2024. [Online]. Available: https://github.com/Sctian514/Indonesian-sms-spam-classifier [Accessed: Nov. 2026].
+[36] R. Caruana and A. Niculescu-Mizil, “Data mining in metric space: An empirical analysis of supervised learning performance criteria,” in *Proc. 10th ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining (KDD '04)*, Seattle, WA, USA, Aug. 2004, pp. 69-78, doi: 10.1145/1014052.1014063.
+
+[37] S. C. Saragih, “Indonesian SMS Spam Classifier Dataset,” *GitHub Repository*, 2024. [Online]. Available: https://github.com/Sctian514/Indonesian-sms-spam-classifier [Accessed: Nov. 2026].
