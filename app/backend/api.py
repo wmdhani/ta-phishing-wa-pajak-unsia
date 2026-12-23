@@ -274,9 +274,9 @@ _RESEARCH_SYNTHESIS: dict[str, Any] = {
                 "Manifest V3 (v1.2.0)."
             ),
             "result": (
-                "29 uji Pytest lulus dalam 7,88 detik; POST /predict 35,651 ms "
-                "(P95 52,524 ms); web (92%) & ekstensi (84%) menandai .apk/tautan "
-                "palsu; idx=1082 tertahan WASPADA."
+                "31 uji Pytest lulus dalam 7,26 detik; POST /predict 34,427 ms "
+                "(P95 51,360 ms); web (92%) menandai .apk & popup ekstensi (84%) "
+                "menandai tautan palsu; idx=1082 tertahan WASPADA."
             ),
             "impact": (
                 "Warga memeriksa pesan seketika lewat web atau langsung di obrolan "
@@ -321,7 +321,7 @@ _RESEARCH_SYNTHESIS: dict[str, Any] = {
         {
             "aspect": "Infrastruktur & TKT 6",
             "result": (
-                "29 uji Pytest lulus (7,88 dtk), API P95 52,52 ms, ekstensi "
+                "31 uji Pytest lulus (7,26 dtk), API P95 51,36 ms, ekstensi "
                 "teruji pada /simulasi-wa."
             ),
             "implication": (
@@ -371,8 +371,19 @@ async def security_and_rate_limit_middleware(request: Request, call_next: Any) -
             )
 
     response = await call_next(request)
+    is_docs_page = request.url.path in {"/docs", "/docs/oauth2-redirect", "/redoc"}
     for header_name, header_val in _SECURITY_HEADERS.items():
-        response.headers.setdefault(header_name, header_val)
+        if is_docs_page and header_name == "Content-Security-Policy":
+            response.headers.setdefault(
+                header_name,
+                "default-src 'self'; "
+                "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+                "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+                "img-src 'self' data: https://fastapi.tiangolo.com; "
+                "object-src 'none'; frame-ancestors 'self'; base-uri 'self'",
+            )
+        else:
+            response.headers.setdefault(header_name, header_val)
     return response
 
 
@@ -502,7 +513,7 @@ class ThesisInfo(BaseModel):
     advisor: str
     program: str
     scheme: str
-    period: str = "November 2026"
+    period: str = "Desember 2026"
 
 
 class RmMatrixItem(BaseModel):
@@ -592,10 +603,10 @@ def get_academic_summary() -> dict[str, Any]:
                 "Deteksi Pesan Phishing WhatsApp Mengatasnamakan Otoritas Perpajakan"
             ),
             "author": "Wan Mirza Dhani (240101020194)",
-            "advisor": "Bapak Novi Dian Nathasia, S.Kom, MMSI.",
+            "advisor": "Bapak Novi Dian Nathasia, S.Kom., MMSI.",
             "program": "PJJ Sistem Informasi, Universitas Siber Asia",
             "scheme": "Tugas Akhir Prototype (TKT Level 6)",
-            "period": "November 2026",
+            "period": "Desember 2026",
         },
         "metadata": metadata,
         "evaluation_rows": _load_evaluation_rows(),

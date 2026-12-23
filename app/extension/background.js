@@ -1,8 +1,24 @@
-const API_BASES = ["http://127.0.0.1:8000", "http://localhost:8000"];
+const DEFAULT_API_BASES = ["http://127.0.0.1:8000", "http://localhost:8000"];
+
+async function getApiBases() {
+  try {
+    if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+      const stored = await chrome.storage.local.get(["apiBaseUrl"]);
+      const custom = (stored.apiBaseUrl || "").trim().replace(/\/+$/, "");
+      if (custom && /^https?:\/\//i.test(custom)) {
+        return [custom, ...DEFAULT_API_BASES.filter((b) => b !== custom)];
+      }
+    }
+  } catch {
+    // Gunakan daftar lokal bawaan.
+  }
+  return DEFAULT_API_BASES;
+}
 
 async function requestPredict(text, topK = 5) {
   let lastError = null;
-  for (const base of API_BASES) {
+  const bases = await getApiBases();
+  for (const base of bases) {
     try {
       const resp = await fetch(`${base}/predict`, {
         method: "POST",
@@ -22,7 +38,8 @@ async function requestPredict(text, topK = 5) {
 }
 
 async function requestHealth() {
-  for (const base of API_BASES) {
+  const bases = await getApiBases();
+  for (const base of bases) {
     try {
       const resp = await fetch(`${base}/health`);
       if (resp.ok) {

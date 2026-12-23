@@ -582,14 +582,14 @@
     heroSub.className = "acad-hero-meta";
     heroSub.textContent =
       `${thesis.author || "Wan Mirza Dhani (240101020194)"} | ` +
-      `Pembimbing: ${thesis.advisor || "Bapak Novi Dian Nathasia, S.Kom, MMSI."} | ` +
+      `Pembimbing: ${thesis.advisor || "Bapak Novi Dian Nathasia, S.Kom., MMSI."} | ` +
       `${thesis.program || "PJJ Sistem Informasi, Universitas Siber Asia"}`;
 
     const heroBadges = document.createElement("div");
     heroBadges.className = "acad-hero-badges";
     const badgeTexts = [
       thesis.scheme || "Tugas Akhir Prototype (TKT Level 6)",
-      thesis.period || "November 2026",
+      thesis.period || "Desember 2026",
     ];
     if (typeof verif.pytest_passed === "number" && typeof verif.pytest_total === "number") {
       const secText =

@@ -442,12 +442,25 @@ def _build_plain_reasons(
         reasons.append(
             {
                 "type": "danger",
-                "title": f"Link asing ({domains})",
+                "title": f"Tautan luar DJP ({domains})",
                 "detail": "Web resmi DJP selalu berakhiran pajak.go.id.",
             }
         )
 
     if risk_level in ("TINGGI", "SEDANG"):
+        if (
+            risk_level == "SEDANG"
+            and heuristics["official_domains"]
+            and not heuristics["suspicious_domains"]
+        ):
+            domains = ", ".join(heuristics["official_domains"])
+            reasons.append(
+                {
+                    "type": "safe",
+                    "title": f"Tautan resmi ({domains})",
+                    "detail": "Domain sah milik DJP; tetap verifikasi konteks pesan.",
+                }
+            )
         all_cue_stems = trigger_stems | {STEM_WORD(w.lower()) for w in matched_words}
         has_threat = bool(all_cue_stems & _THREAT_STEMS)
         has_urgency = bool(all_cue_stems & _URGENCY_STEMS)
@@ -553,6 +566,12 @@ def _build_human_verdict(
         if suspicious_domains and label == 0:
             summary = "Ada link di luar pajak.go.id. Pastikan dulu pengirimnya."
             confidence_note = "Link eksternal"
+        elif official_domains and not suspicious_domains:
+            summary = (
+                "Tautan mengarah ke domain resmi pajak.go.id, tetapi kalimat mengandung "
+                "pola mendesak. Cek langsung di pajak.go.id."
+            )
+            confidence_note = f"Risiko {risk_pct}%"
         else:
             summary = "Ada kata yang mirip pola scam. Cek langsung ke pajak.go.id."
             confidence_note = f"Risiko {risk_pct}%"
@@ -582,9 +601,17 @@ def _assemble_prediction(
     label = int(svm_prob >= 0.5)
     heuristics = analyze_urls_and_apk(text)
 
+    has_official_only = bool(
+        heuristics["official_domains"]
+        and not heuristics["has_apk"]
+        and not heuristics["suspicious_domains"]
+    )
     if heuristics["has_apk"] and svm_prob < 0.75:
         risk_level = "TINGGI"
         label = 1
+    elif has_official_only and svm_prob >= 0.50:
+        # Guardrail domain resmi DJP menahan pesan pajak.go.id tanpa .apk/domain asing di WASPADA.
+        risk_level = "SEDANG"
     elif svm_prob >= 0.75:
         risk_level = "TINGGI"
     elif svm_prob >= 0.50 or heuristics["suspicious_domains"]:

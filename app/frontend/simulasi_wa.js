@@ -49,7 +49,9 @@
     if (details.length > 0) {
       badgeEl.appendChild(document.createElement("br"));
       const sub = document.createElement("small");
-      const timing = data.inference_ms ? ` (${data.inference_ms} ms)` : "";
+      const timing = data.inference_ms
+        ? ` (${Number(data.inference_ms).toFixed(2).replace(".", ",")} ms)`
+        : "";
       sub.textContent = `${details.join(" | ")}${timing}`;
       badgeEl.appendChild(sub);
     }
@@ -133,7 +135,7 @@
 
         popupOut.appendChild(document.createElement("br"));
         const rec = document.createElement("span");
-        rec.textContent = data.recommendation;
+        rec.textContent = (data.recommendation || "").replaceAll(" / ", "\u00a0/\u00a0");
         popupOut.appendChild(rec);
       } catch (err) {
         popupOut.className = "popup-out tone-danger";

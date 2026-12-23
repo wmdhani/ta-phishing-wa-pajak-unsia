@@ -1,5 +1,39 @@
 const FALLBACK_BASE_URL = "http://127.0.0.1:8000";
 
+async function loadSavedApiUrl() {
+  const inputEl = document.getElementById("api-url-input");
+  const webLink = document.getElementById("web-link");
+  let baseUrl = FALLBACK_BASE_URL;
+  try {
+    if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+      const stored = await chrome.storage.local.get(["apiBaseUrl"]);
+      const custom = (stored.apiBaseUrl || "").trim().replace(/\/+$/, "");
+      if (custom && /^https?:\/\//i.test(custom)) baseUrl = custom;
+    }
+  } catch {
+    // Fallback ke localhost.
+  }
+  if (inputEl) inputEl.value = baseUrl;
+  if (webLink) webLink.href = `${baseUrl}/`;
+  return baseUrl;
+}
+
+const saveBtn = document.getElementById("save-api-btn");
+if (saveBtn) {
+  saveBtn.addEventListener("click", async () => {
+    const inputEl = document.getElementById("api-url-input");
+    const webLink = document.getElementById("web-link");
+    const cleaned = (inputEl?.value || "").trim().replace(/\/+$/, "");
+    const target = /^https?:\/\//i.test(cleaned) ? cleaned : FALLBACK_BASE_URL;
+    if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+      await chrome.storage.local.set({ apiBaseUrl: target });
+    }
+    if (inputEl) inputEl.value = target;
+    if (webLink) webLink.href = `${target}/`;
+    checkHealth();
+  });
+}
+
 function sendExtensionMessage(payload) {
   return new Promise((resolve, reject) => {
     if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.sendMessage) {
@@ -127,4 +161,4 @@ document.getElementById("check-btn").addEventListener("click", async () => {
   }
 });
 
-checkHealth();
+loadSavedApiUrl().finally(() => checkHealth());

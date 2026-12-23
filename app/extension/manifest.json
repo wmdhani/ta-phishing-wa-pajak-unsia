@@ -3,11 +3,13 @@
   "name": "Cek Pesan Pajak — Pelindung WhatsApp Web",
   "version": "1.2.0",
   "description": "Ekstensi untuk membantu memeriksa pesan WhatsApp mengatasnamakan Pajak (DJP) secara langsung agar terhindar dari file .apk dan tautan palsu.",
-  "permissions": ["activeTab"],
+  "permissions": ["activeTab", "storage"],
   "host_permissions": [
     "https://web.whatsapp.com/*",
     "http://127.0.0.1:8000/*",
-    "http://localhost:8000/*"
+    "http://localhost:8000/*",
+    "https://*.up.railway.app/*",
+    "https://*.onrender.com/*"
   ],
   "background": {
     "service_worker": "background.js"

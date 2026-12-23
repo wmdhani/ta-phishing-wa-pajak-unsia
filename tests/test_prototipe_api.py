@@ -165,7 +165,7 @@ def test_web_ui_and_supporting_endpoints() -> None:
     assert academic.status_code == 200
     acad_payload = academic.json()
     assert "Wan Mirza Dhani" in acad_payload["thesis"]["author"]
-    assert acad_payload["thesis"]["advisor"] == "Bapak Novi Dian Nathasia, S.Kom, MMSI."
+    assert acad_payload["thesis"]["advisor"] == "Bapak Novi Dian Nathasia, S.Kom., MMSI."
     assert acad_payload["thesis"]["scheme"] == "Tugas Akhir Prototype (TKT Level 6)"
     assert len(acad_payload["evaluation_rows"]) > 0
 
@@ -350,7 +350,7 @@ def test_academic_summary_latency_benchmark() -> None:
     resp = client.get("/api/academic-summary")
     assert resp.status_code == 200
     payload = resp.json()
-    assert payload["thesis"]["period"] == "November 2026"
+    assert payload["thesis"]["period"] == "Desember 2026"
 
     bench = payload["latency_benchmark"]
     for key in (
@@ -368,9 +368,53 @@ def test_academic_summary_latency_benchmark() -> None:
         assert bench[key] > 0
 
     verif = payload["verification_summary"]
-    assert verif["pytest_passed"] == 29
-    assert verif["pytest_total"] == 29
+    assert verif["pytest_passed"] == verif["pytest_total"]
+    assert verif["pytest_total"] >= 29
 
     synthesis = payload["research_synthesis"]
     assert len(synthesis["rm_matrix"]) == 3
     assert len(synthesis["field_impact_rows"]) == 4
+
+
+def test_official_djp_domain_guardrail_caps_high_probability() -> None:
+    import numpy as np
+
+    sample = (
+        "Segera lakukan verifikasi akun Anda melalui https://www.pajak.go.id/id/pengumuman "
+        "agar akses layanan tidak diblokir."
+    )
+    res = inference_module._assemble_prediction(
+        text=sample,
+        cleaned="segera verifikasi akun melalui token_url agar akses layanan blokir",
+        features_row=np.zeros((1, 1)),
+        svm_prob=0.88,
+        rf_prob=0.72,
+        feature_names=np.array(["token_url"]),
+        svm_coefs=np.array([1.0]),
+        top_k=5,
+    )
+    assert res["risk_level"] == "SEDANG"
+    assert res["risk_badge"] == "WASPADA"
+    assert "www.pajak.go.id" in res["official_domains"]
+    assert any("Tautan resmi" in r["title"] for r in res["plain_reasons"])
+
+
+def test_apk_overrides_official_djp_domain() -> None:
+    import numpy as np
+
+    sample = (
+        "Info pajak https://www.pajak.go.id mohon instal Pembaruan_Coretax_DJP.apk segera."
+    )
+    res = inference_module._assemble_prediction(
+        text=sample,
+        cleaned="info pajak token_url mohon instal token_apk segera",
+        features_row=np.zeros((1, 1)),
+        svm_prob=0.45,
+        rf_prob=0.40,
+        feature_names=np.array(["token_apk"]),
+        svm_coefs=np.array([1.0]),
+        top_k=5,
+    )
+    assert res["has_apk"] is True
+    assert res["risk_level"] == "TINGGI"
+    assert res["label"] == 1
