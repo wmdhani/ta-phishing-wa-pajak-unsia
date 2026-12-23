@@ -1186,7 +1186,7 @@ def _generate_plots(
         f"Holdout\n(n={svm_m['n_samples']})",
         f"Kontrol\n(n={tax_n})",
         f"Pajak\n(n={tax_n})",
-        f"Eksternal\n(n={ext_n})",
+        f"Eksternal\n(n={f'{ext_n:,}'.replace(',', '.')})",
         f"Diperluas\n(n={stage4['extended_2521']['n_test']})",
     ]
     svm_acc = [
@@ -1282,7 +1282,7 @@ def _generate_plots(
         (
             axes[1],
             "Random_Forest_SHAP",
-            "(b) Top-15 Fitur SHAP: Random Forest\n(Merah: Phishing | Biru: Resmi/Normal)",
+            "(b) Top-15 Fitur SHAP: Random Forest\n(Seluruh Top-15 Berkontribusi ke Kelas Phishing)",
         ),
     ):
         sub = df_shap[df_shap["model"] == model_key].head(15).sort_values("mean_abs_shap")

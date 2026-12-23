@@ -56,7 +56,7 @@ Tabel berikut memuat daftar berkas mentah yang dikumpulkan beserta penulis atau 
 ### Rincian Korpus Akademik Terbuka
 1. **Korpus Rahmi & Wibisono (2016)**: Berisi 1.143 pesan singkat berbahasa Indonesia yang terbagi ke dalam tiga label asli: `0` = SMS Normal (569 pesan), `1` = Penipuan/Fraud (335 pesan), dan `2` = Promo/Iklan (239 pesan). Data pribadi pada korpus ini telah dianonimkan oleh penyusun aslinya menggunakan penanda `nama1`.
 2. **Korpus Theodorus dkk. (2021) - IEEE EIConCIT**: Merupakan dataset pendamping makalah ilmiah yang menjadi salah satu referensi utama pada naskah Bab I (`[7]`) dan daftar kebaruan penelitian (*Short Message Service (SMS) Spam Filtering using Machine Learning in Bahasa Indonesia*, DOI: `10.1109/EIConCIT50028.2021.9431859`). Berisi 4.125 pesan (`0` = *ham*/normal sebanyak 2.323 baris, `1` = *promo* sebanyak 1.382 baris, dan `2` = *spam*/penipuan sebanyak 420 baris).
-3. **Korpus Kurniawan (2024) & Saragih (2024)**: Digunakan sebagai korpus pembanding dan pengayaan lintas sumber (*cross-corpus validation*), mencakup pesan *phishing* dan penipuan pinjaman ilegal, undian palsu, serta pesan normal berbahasa Indonesia.
+3. **Korpus Saragih (2024) & Arsip Kurniawan (2024)**: Korpus Saragih (2024) (`FILE-RAW-05`) digunakan sebagai korpus pembanding dan pengayaan lintas sumber (*cross-corpus validation*), mencakup pesan *phishing*, penipuan undian/pinjaman, serta pesan normal berbahasa Indonesia. Adapun berkas Kurniawan (2024) (`FILE-RAW-04`, 1.772 baris) hanya disimpan sebagai arsip referensi mentah dan **tidak digabungkan maupun dievaluasi** dalam eksperimen utama maupun perluasan.
 
 ---
 

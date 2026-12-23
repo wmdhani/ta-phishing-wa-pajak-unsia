@@ -3,14 +3,19 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
+import base64
 import html
+import io
 import json
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
 import time
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -127,6 +132,16 @@ UJI_MATRIX_SPEC = (
         "UJI-16",
         "test_prototipe_api.py::test_academic_summary_latency_benchmark",
         "Kelengkapan metrik benchmark latensi pada /api/academic-summary",
+    ),
+    (
+        "UJI-17",
+        "test_prototipe_api.py::test_official_djp_domain_guardrail_caps_high_probability",
+        "Guardrail domain resmi pajak.go.id menahan probabilitas >=0,75 di WASPADA",
+    ),
+    (
+        "UJI-18",
+        "test_prototipe_api.py::test_apk_overrides_official_djp_domain",
+        "Prioritas aturan .apk tetap mengeskalasi pesan berdomain pajak.go.id ke TINGGI",
     ),
 )
 
@@ -259,7 +274,7 @@ def save_test_summary_csv(
     latency_info: dict[str, Any],
     out_csv: Path,
 ) -> None:
-    """Build combined CSV summarizing UJI-01..UJI-16 verification and inference latencies."""
+    """Build combined CSV summarizing UJI-01..UJI-18 verification and inference latencies."""
     cases = pytest_info["cases"]
     rows: list[dict[str, Any]] = []
 
@@ -1332,6 +1347,411 @@ def generate_methodology_and_ui_diagrams() -> None:
             tmp_path.unlink(missing_ok=True)
 
 
+def _find_free_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
+
+
+def _wait_for_http(url: str, timeout_sec: float = 25.0) -> None:
+    deadline = time.monotonic() + timeout_sec
+    last_err: Exception | None = None
+    while time.monotonic() < deadline:
+        try:
+            with urllib.request.urlopen(url, timeout=2.0) as resp:
+                if resp.status == 200:
+                    return
+        except (urllib.error.URLError, OSError, TimeoutError) as exc:
+            last_err = exc
+            time.sleep(0.25)
+    raise RuntimeError(f"Server tidak siap di {url}: {last_err}")
+
+
+async def _cdp_call(ws: Any, msg_id: int, method: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+    payload: dict[str, Any] = {"id": msg_id, "method": method}
+    if params:
+        payload["params"] = params
+    await ws.send(json.dumps(payload))
+    while True:
+        raw = await ws.recv()
+        data = json.loads(raw)
+        if data.get("id") == msg_id:
+            if "error" in data:
+                raise RuntimeError(f"CDP {method} error: {data['error']}")
+            return data.get("result", {})
+
+
+async def _cdp_eval(ws: Any, msg_id_ref: list[int], expression: str) -> Any:
+    msg_id_ref[0] += 1
+    res = await _cdp_call(
+        ws,
+        msg_id_ref[0],
+        "Runtime.evaluate",
+        {"expression": expression, "returnByValue": True, "awaitPromise": True},
+    )
+    if "exceptionDetails" in res:
+        raise RuntimeError(f"JS error: {res['exceptionDetails']}")
+    return res.get("result", {}).get("value")
+
+
+async def _cdp_wait_for(
+    ws: Any, msg_id_ref: list[int], js_condition: str, timeout_sec: float = 20.0
+) -> None:
+    deadline = time.monotonic() + timeout_sec
+    while time.monotonic() < deadline:
+        val = await _cdp_eval(ws, msg_id_ref, js_condition)
+        if val:
+            return
+        await asyncio.sleep(0.2)
+    raise TimeoutError(f"Kondisi halaman tidak terpenuhi: {js_condition}")
+
+
+async def _cdp_capture_full(
+    ws: Any,
+    msg_id_ref: list[int],
+    width: int,
+    min_height: int,
+    scale: int = 2,
+    clip_y: int = 0,
+    max_height: int | None = None,
+) -> bytes:
+    msg_id_ref[0] += 1
+    await _cdp_call(
+        ws,
+        msg_id_ref[0],
+        "Emulation.setDeviceMetricsOverride",
+        {"width": width, "height": min_height, "deviceScaleFactor": scale, "mobile": False},
+    )
+    await asyncio.sleep(0.35)
+    scroll_h = int(await _cdp_eval(ws, msg_id_ref, "document.documentElement.scrollHeight") or min_height)
+    target_h = max(min_height, scroll_h - clip_y + 12)
+    if max_height is not None:
+        target_h = min(target_h, max_height)
+    msg_id_ref[0] += 1
+    await _cdp_call(
+        ws,
+        msg_id_ref[0],
+        "Emulation.setDeviceMetricsOverride",
+        {"width": width, "height": max(min_height, scroll_h + 12), "deviceScaleFactor": scale, "mobile": False},
+    )
+    await asyncio.sleep(0.25)
+    msg_id_ref[0] += 1
+    shot = await _cdp_call(
+        ws,
+        msg_id_ref[0],
+        "Page.captureScreenshot",
+        {
+            "format": "png",
+            "clip": {"x": 0, "y": clip_y, "width": width, "height": target_h, "scale": 1},
+        },
+    )
+    return base64.b64decode(shot["data"])
+
+
+def _stitch_web_and_swagger_png(web_bytes: bytes, docs_bytes: bytes, out_png: Path) -> None:
+    from PIL import Image, ImageDraw, ImageFont
+
+    web_img = Image.open(io.BytesIO(web_bytes)).convert("RGB")
+    docs_img = Image.open(io.BytesIO(docs_bytes)).convert("RGB")
+
+    # Keep panels roughly balanced in width (cap scale so neither looks stretched)
+    if web_img.height >= docs_img.height:
+        panel_h = web_img.height
+        docs_w = int(docs_img.width * (panel_h / docs_img.height))
+        if docs_w > int(web_img.width * 1.15):
+            docs_w = int(web_img.width * 1.05)
+            docs_h = int(docs_img.height * (docs_w / docs_img.width))
+            docs_resized = docs_img.resize((docs_w, docs_h), Image.Resampling.LANCZOS)
+        else:
+            docs_resized = docs_img.resize((docs_w, panel_h), Image.Resampling.LANCZOS)
+        web_resized = web_img
+    else:
+        panel_h = docs_img.height
+        web_w = int(web_img.width * (panel_h / web_img.height))
+        if web_w > int(docs_img.width * 1.15):
+            web_w = int(docs_img.width * 1.05)
+            web_h = int(web_img.height * (web_w / web_img.width))
+            web_resized = web_img.resize((web_w, web_h), Image.Resampling.LANCZOS)
+        else:
+            web_resized = web_img.resize((web_w, panel_h), Image.Resampling.LANCZOS)
+        docs_resized = docs_img
+
+    pad = 36
+    gap = 32
+    label_h = 56
+    canvas_w = pad * 2 + web_resized.width + gap + docs_resized.width
+    canvas_h = pad * 2 + label_h + max(web_resized.height, docs_resized.height)
+    canvas = Image.new("RGB", (canvas_w, canvas_h), (248, 250, 252))
+    draw = ImageDraw.Draw(canvas)
+
+    font = None
+    for fpath in (
+        r"C:\Windows\Fonts\segoeuib.ttf",
+        r"C:\Windows\Fonts\arialbd.ttf",
+    ):
+        if Path(fpath).exists():
+            font = ImageFont.truetype(fpath, 26)
+            break
+    if font is None:
+        font = ImageFont.load_default()
+
+    # Panel (a)
+    ax, ay = pad, pad + label_h
+    draw.text((ax, pad + 10), "(a) Aplikasi Web Cek Pesan Pajak (GET /)", fill=(15, 23, 42), font=font)
+    draw.rectangle([ax - 2, ay - 2, ax + web_resized.width + 1, ay + web_resized.height + 1], outline=(148, 163, 184), width=2)
+    canvas.paste(web_resized, (ax, ay))
+
+    # Panel (b)
+    bx, by = ax + web_resized.width + gap, pad + label_h
+    draw.text((bx, pad + 10), "(b) FastAPI Swagger UI (GET /docs, POST /predict)", fill=(15, 23, 42), font=font)
+    draw.rectangle([bx - 2, by - 2, bx + docs_resized.width + 1, by + docs_resized.height + 1], outline=(148, 163, 184), width=2)
+    canvas.paste(docs_resized, (bx, by))
+
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_png, format="PNG")
+
+
+async def _capture_live_pages_async(
+    base_url: str, cdp_port: int, apk_text: str, web_png: Path, ext_png: Path
+) -> None:
+    import websockets
+
+    def _fetch_cdp_targets() -> list[dict[str, Any]]:
+        with urllib.request.urlopen(f"http://127.0.0.1:{cdp_port}/json/list", timeout=10) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    targets = await asyncio.to_thread(_fetch_cdp_targets)
+    page_target = next((t for t in targets if t.get("type") == "page"), None)
+    if not page_target:
+        raise RuntimeError("Tab browser CDP tidak ditemukan.")
+    ws_url = page_target["webSocketDebuggerUrl"]
+    msg_id = [0]
+
+    async with websockets.connect(ws_url, max_size=50 * 1024 * 1024) as ws:
+        msg_id[0] += 1
+        await _cdp_call(ws, msg_id[0], "Page.enable")
+        msg_id[0] += 1
+        await _cdp_call(ws, msg_id[0], "Runtime.enable")
+
+        # 1. Live Web UI (GET /) with .apk preset clicked and live POST /predict
+        msg_id[0] += 1
+        await _cdp_call(
+            ws,
+            msg_id[0],
+            "Emulation.setDeviceMetricsOverride",
+            {"width": 1120, "height": 980, "deviceScaleFactor": 2, "mobile": False},
+        )
+        msg_id[0] += 1
+        await _cdp_call(ws, msg_id[0], "Page.navigate", {"url": f"{base_url}/"})
+        await _cdp_wait_for(ws, msg_id, "document.querySelectorAll('#presets-list button').length >= 1")
+        await _cdp_eval(ws, msg_id, "document.querySelector('#presets-list button').click(); true;")
+        await _cdp_wait_for(
+            ws,
+            msg_id,
+            "document.body.innerText.includes('Scam 92%') && document.body.innerText.includes('Pembaruan_Coretax_DJP.apk')",
+        )
+        # Ensure .apk file name does not break mid-extension
+        await asyncio.sleep(0.4)
+        web_bytes = await _cdp_capture_full(ws, msg_id, width=1120, min_height=980, scale=2)
+
+        # 2. Real FastAPI Swagger UI (GET /docs) with POST /predict executed live
+        msg_id[0] += 1
+        await _cdp_call(
+            ws,
+            msg_id[0],
+            "Emulation.setDeviceMetricsOverride",
+            {"width": 1060, "height": 1100, "deviceScaleFactor": 2, "mobile": False},
+        )
+        msg_id[0] += 1
+        await _cdp_call(ws, msg_id[0], "Page.navigate", {"url": f"{base_url}/docs"})
+        await _cdp_wait_for(ws, msg_id, "!!document.querySelector('[id*=\"predict_predict_post\"] .opblock-summary-control, .opblock-post .opblock-summary-control')")
+        await _cdp_eval(
+            ws,
+            msg_id,
+            """(() => {
+                const ops = Array.from(document.querySelectorAll('.opblock-post'));
+                const target = ops.find(el => el.innerText.includes('/predict') && !el.innerText.includes('/predict/batch')) || ops[0];
+                target.id = 'ta-predict-opblock';
+                target.querySelector('.opblock-summary-control').click();
+                return true;
+            })()""",
+        )
+        await _cdp_wait_for(
+            ws,
+            msg_id,
+            "!!document.querySelector('#ta-predict-opblock .try-out__btn')",
+        )
+        await _cdp_eval(
+            ws,
+            msg_id,
+            "document.querySelector('#ta-predict-opblock .try-out__btn').click(); true;",
+        )
+        await _cdp_wait_for(
+            ws,
+            msg_id,
+            "!!document.querySelector('#ta-predict-opblock textarea.body-param__text')",
+        )
+        body_json = json.dumps({"text": apk_text, "top_k": 5}, ensure_ascii=False)
+        body_json_js = json.dumps(body_json)
+        await _cdp_eval(
+            ws,
+            msg_id,
+            f"""(() => {{
+                const ta = document.querySelector('#ta-predict-opblock textarea.body-param__text');
+                const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+                setter.call(ta, {body_json_js});
+                ta.dispatchEvent(new Event('input', {{ bubbles: true }}));
+                ta.dispatchEvent(new Event('change', {{ bubbles: true }}));
+                return true;
+            }})()""",
+        )
+        await asyncio.sleep(0.25)
+        await _cdp_eval(
+            ws,
+            msg_id,
+            "document.querySelector('#ta-predict-opblock button.execute').click(); true;",
+        )
+        await _cdp_wait_for(
+            ws,
+            msg_id,
+            "(() => { const op = document.querySelector('#ta-predict-opblock'); return !!op && !!op.querySelector('.live-responses-table') && op.innerText.includes('Scam 92%'); })()",
+            timeout_sec=25.0,
+        )
+        await _cdp_eval(
+            ws,
+            msg_id,
+            """(() => {
+                const st = document.createElement('style');
+                st.textContent = [
+                    '.swagger-ui .highlight-code, .swagger-ui .highlight-code pre, .swagger-ui .microlight, .swagger-ui .microlight * { white-space: pre-wrap !important; overflow-wrap: anywhere !important; word-break: break-word !important; max-width: 100% !important; max-height: none !important; overflow: visible !important; box-sizing: border-box !important; }',
+                    '.swagger-ui .curl-command pre.curl { padding-right: 52px !important; max-height: none !important; overflow: hidden !important; }',
+                    '.swagger-ui .curl-command .copy-to-clipboard { top: 10px !important; right: 10px !important; }',
+                    '.swagger-ui .responses-inner > table.responses-table:not(.live-responses-table), .swagger-ui .responses-inner > .responses-header, .swagger-ui .responses-wrapper > .opblock-section-header, .swagger-ui .responses-inner > h4 { display: none !important; }'
+                ].join('\\n');
+                document.head.appendChild(st);
+                document.querySelectorAll('#ta-predict-opblock h4, #ta-predict-opblock .opblock-section-header').forEach(el => {
+                    if (el.innerText.trim() === 'Responses') el.style.display = 'none';
+                });
+                return true;
+            })()""",
+        )
+        await asyncio.sleep(0.35)
+        docs_clip_y = int(
+            await _cdp_eval(
+                ws,
+                msg_id,
+                "Math.max(0, Math.floor(document.querySelector('#ta-predict-opblock .responses-wrapper').getBoundingClientRect().top + window.scrollY - 20))",
+            )
+            or 0
+        )
+        docs_end_y = int(
+            await _cdp_eval(
+                ws,
+                msg_id,
+                "Math.ceil(document.querySelector('#ta-predict-opblock .live-responses-table').getBoundingClientRect().bottom + window.scrollY + 18)",
+            )
+            or (docs_clip_y + 2000)
+        )
+        docs_max_h = max(800, min(3200, docs_end_y - docs_clip_y))
+        docs_bytes = await _cdp_capture_full(
+            ws, msg_id, width=1140, min_height=1000, scale=2, clip_y=docs_clip_y, max_height=docs_max_h
+        )
+
+        _stitch_web_and_swagger_png(web_bytes, docs_bytes, web_png)
+
+        # 3. Live /simulasi-wa route (not file://) with real POST /predict on all 3 bubbles + popup
+        msg_id[0] += 1
+        await _cdp_call(
+            ws,
+            msg_id[0],
+            "Emulation.setDeviceMetricsOverride",
+            {"width": 1440, "height": 900, "deviceScaleFactor": 2, "mobile": False},
+        )
+        msg_id[0] += 1
+        await _cdp_call(ws, msg_id[0], "Page.navigate", {"url": f"{base_url}/simulasi-wa"})
+        await _cdp_wait_for(
+            ws,
+            msg_id,
+            "document.readyState === 'complete' && document.querySelectorAll('.wa-pajak-btn').length === 3 && document.querySelector('#sim-popup-status')?.innerText.includes('Layanan Siap')",
+        )
+        await asyncio.sleep(0.6)
+        await _cdp_eval(
+            ws,
+            msg_id,
+            "document.querySelector('#sim-popup-out').textContent = ''; document.querySelectorAll('.wa-pajak-btn').forEach(b => b.click()); document.querySelector('#sim-popup-btn').click(); true;",
+        )
+        await _cdp_wait_for(
+            ws,
+            msg_id,
+            "Array.from(document.querySelectorAll('.wa-pajak-badge')).every(b => b.innerText.includes('ms')) && document.querySelector('#sim-popup-out').innerText.includes('Tautan luar DJP')",
+            timeout_sec=25.0,
+        )
+        await asyncio.sleep(0.35)
+        ext_bytes = await _cdp_capture_full(ws, msg_id, width=1440, min_height=900, scale=2)
+        ext_png.parent.mkdir(parents=True, exist_ok=True)
+        ext_png.write_bytes(ext_bytes)
+
+
+def _capture_live_prototype_screenshots(web_png: Path, ext_png: Path) -> None:
+    browser = _find_browser()
+    api_port = _find_free_port()
+    cdp_port = _find_free_port()
+    base_url = f"http://127.0.0.1:{api_port}"
+    apk_text = PRESETS["Phishing APK (Coretax Palsu)"]
+    profile_dir = Path(tempfile.mkdtemp(prefix="ta_unsia_cdp_"))
+
+    uvicorn_proc = subprocess.Popen(
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "api:app",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            str(api_port),
+            "--log-level",
+            "warning",
+        ],
+        cwd=str(PROTOTYPE_DIR),
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+    )
+    chrome_proc: subprocess.Popen[bytes] | None = None
+    try:
+        _wait_for_http(f"{base_url}/health", timeout_sec=30.0)
+        chrome_proc = subprocess.Popen(
+            [
+                str(browser),
+                "--headless=new",
+                "--disable-gpu",
+                "--hide-scrollbars",
+                "--no-first-run",
+                "--no-default-browser-check",
+                f"--remote-debugging-port={cdp_port}",
+                f"--user-data-dir={profile_dir}",
+                "about:blank",
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        _wait_for_http(f"http://127.0.0.1:{cdp_port}/json/version", timeout_sec=20.0)
+        asyncio.run(_capture_live_pages_async(base_url, cdp_port, apk_text, web_png, ext_png))
+    finally:
+        if chrome_proc is not None:
+            chrome_proc.terminate()
+            try:
+                chrome_proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                chrome_proc.kill()
+        uvicorn_proc.terminate()
+        try:
+            uvicorn_proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            uvicorn_proc.kill()
+        shutil.rmtree(profile_dir, ignore_errors=True)
+
+
 def generate_prototype_screenshots(
     presets_out: dict[str, Any],
     latency_info: dict[str, Any],
@@ -1389,18 +1809,7 @@ def generate_prototype_screenshots(
 
     copy_evaluation_figures()
 
-    with tempfile.NamedTemporaryFile(
-        mode="w", suffix=".html", encoding="utf-8", delete=False
-    ) as tmp:
-        tmp.write(_build_web_api_html(presets_out, latency_info))
-        tmp_html = Path(tmp.name)
-
-    try:
-        _capture_html_png(tmp_html, web_png, width=1360, height=900)
-    finally:
-        tmp_html.unlink(missing_ok=True)
-
-    _capture_html_png(sim_html_path, ext_png, width=1440, height=870)
+    _capture_live_prototype_screenshots(web_png, ext_png)
 
 
 def refresh_screenshots_only() -> None:

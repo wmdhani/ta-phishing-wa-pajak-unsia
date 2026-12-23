@@ -1,22 +1,22 @@
 {
   "pytest_verification": {
-    "total_collected": 29,
-    "passed": 29,
+    "total_collected": 31,
+    "passed": 31,
     "failed": 0,
-    "pytest_reported_seconds": 7.88,
-    "subprocess_seconds": 9.544,
+    "pytest_reported_seconds": 7.26,
+    "subprocess_seconds": 9.323,
     "cases": {
       "tests/test_eksperimen_baseline.py::test_clean_text_preserves_tokens_and_stems": {
         "status": "PASSED",
-        "duration_sec": 0.0
+        "duration_sec": 0.01
       },
       "tests/test_eksperimen_baseline.py::test_load_combined_dataset_shape": {
         "status": "PASSED",
-        "duration_sec": 0.77
+        "duration_sec": 0.85
       },
       "tests/test_eksperimen_komparasi.py::test_load_datasets_deduplicates_and_pipeline_calibration": {
         "status": "PASSED",
-        "duration_sec": 0.57
+        "duration_sec": 0.54
       },
       "tests/test_eksperimen_komparasi.py::test_baseline_reproduction_matches_locked_metrics": {
         "status": "PASSED",
@@ -32,47 +32,47 @@
       },
       "tests/test_eksperimen_komparasi.py::test_exported_joblib_bundle_predicts_tax_phishing_and_official_messages": {
         "status": "PASSED",
-        "duration_sec": 0.27
+        "duration_sec": 0.18
       },
       "tests/test_integritas_dataset.py::test_raw_corpora_exist_and_row_counts": {
         "status": "PASSED",
-        "duration_sec": 0.02
+        "duration_sec": 0.01
       },
       "tests/test_integritas_dataset.py::test_scraped_official_tax_sources_valid": {
         "status": "PASSED",
-        "duration_sec": 0.01
+        "duration_sec": 0.0
       },
       "tests/test_integritas_dataset.py::test_curated_tax_dataset_balance_and_provenance": {
         "status": "PASSED",
-        "duration_sec": 0.02
+        "duration_sec": 0.01
       },
       "tests/test_integritas_dataset.py::test_processed_combined_datasets": {
         "status": "PASSED",
-        "duration_sec": 0.02
+        "duration_sec": 0.01
       },
       "tests/test_integritas_dataset.py::test_provenance_catalog_sha256_matches_files": {
         "status": "PASSED",
-        "duration_sec": 0.02
+        "duration_sec": 0.01
       },
       "tests/test_integritas_dataset.py::test_sastrawi_deduplication_consistency": {
         "status": "PASSED",
-        "duration_sec": 0.15
+        "duration_sec": 0.09
       },
       "tests/test_prototipe_api.py::test_health_endpoint": {
         "status": "PASSED",
-        "duration_sec": 0.23
+        "duration_sec": 0.18
       },
       "tests/test_prototipe_api.py::test_predict_phishing_apk": {
         "status": "PASSED",
-        "duration_sec": 0.19
+        "duration_sec": 0.15
       },
       "tests/test_prototipe_api.py::test_predict_phishing_fake_domain": {
         "status": "PASSED",
-        "duration_sec": 0.01
+        "duration_sec": 0.04
       },
       "tests/test_prototipe_api.py::test_predict_official_djp_message": {
         "status": "PASSED",
-        "duration_sec": 0.02
+        "duration_sec": 0.04
       },
       "tests/test_prototipe_api.py::test_numeric_time_and_amount_not_flagged_as_domain": {
         "status": "PASSED",
@@ -92,7 +92,7 @@
       },
       "tests/test_prototipe_api.py::test_web_ui_and_supporting_endpoints": {
         "status": "PASSED",
-        "duration_sec": 0.15
+        "duration_sec": 0.13
       },
       "tests/test_prototipe_api.py::test_security_headers_and_rate_limiter_helper": {
         "status": "PASSED",
@@ -100,7 +100,7 @@
       },
       "tests/test_prototipe_api.py::test_predict_apk_url_flags_apk_and_suspicious_domain": {
         "status": "PASSED",
-        "duration_sec": 0.03
+        "duration_sec": 0.04
       },
       "tests/test_prototipe_api.py::test_security_csp_headers": {
         "status": "PASSED",
@@ -108,24 +108,32 @@
       },
       "tests/test_prototipe_api.py::test_cors_strict_allowlist_and_private_network": {
         "status": "PASSED",
-        "duration_sec": 0.03
+        "duration_sec": 0.04
       },
       "tests/test_prototipe_api.py::test_batch_weighted_rate_limit_char_cap_and_probability_parity": {
         "status": "PASSED",
-        "duration_sec": 0.23
+        "duration_sec": 0.21
       },
       "tests/test_prototipe_api.py::test_missing_model_returns_503_without_path_leak": {
         "status": "PASSED",
-        "duration_sec": 0.02
+        "duration_sec": 0.06
       },
       "tests/test_prototipe_api.py::test_academic_summary_latency_benchmark": {
         "status": "PASSED",
         "duration_sec": 0.01
+      },
+      "tests/test_prototipe_api.py::test_official_djp_domain_guardrail_caps_high_probability": {
+        "status": "PASSED",
+        "duration_sec": 0.0
+      },
+      "tests/test_prototipe_api.py::test_apk_overrides_official_djp_domain": {
+        "status": "PASSED",
+        "duration_sec": 0.0
       }
     }
   },
   "latency_benchmark": {
-    "cold_bundle_load_ms": 129.578,
+    "cold_bundle_load_ms": 186.939,
     "bundle_metadata": {
       "trained_on": "Dataset Gabungan Utama Biner 1164 Baris.csv",
       "n_samples": 1159,
@@ -147,30 +155,30 @@
     },
     "direct_inference_holdout_232": {
       "n_calls": 232,
-      "total_ms": 3373.819,
-      "mean_ms": 14.542,
-      "std_ms": 1.277,
-      "min_ms": 12.356,
-      "median_p50_ms": 14.303,
-      "p95_ms": 16.971,
-      "p99_ms": 18.68,
-      "max_ms": 20.084
+      "total_ms": 3876.254,
+      "mean_ms": 16.708,
+      "std_ms": 5.586,
+      "min_ms": 7.898,
+      "median_p50_ms": 16.357,
+      "p95_ms": 25.058,
+      "p99_ms": 29.044,
+      "max_ms": 37.5
     },
     "fastapi_post_predict_holdout_232": {
       "n_calls": 232,
-      "total_ms": 8270.942,
-      "mean_ms": 35.651,
-      "std_ms": 10.3,
-      "min_ms": 14.14,
-      "median_p50_ms": 35.518,
-      "p95_ms": 52.524,
-      "p99_ms": 56.838,
-      "max_ms": 62.12
+      "total_ms": 7986.993,
+      "mean_ms": 34.427,
+      "std_ms": 9.7,
+      "min_ms": 13.634,
+      "median_p50_ms": 33.444,
+      "p95_ms": 51.36,
+      "p99_ms": 67.172,
+      "max_ms": 74.558
     },
     "fastapi_post_predict_batch_50": {
       "batch_size": 50,
-      "total_ms": 50.295,
-      "avg_per_message_ms": 1.006
+      "total_ms": 117.553,
+      "avg_per_message_ms": 2.351
     }
   },
   "preset_verification": {
@@ -278,7 +286,7 @@
           "Terlanjur install? Buka tab Darurat .apk."
         ],
         "recommendation": "Jangan download/install file .apk ini. Hapus chat & block pengirimnya.",
-        "inference_ms": 21.15
+        "inference_ms": 27.99
       }
     },
     "Phishing Domain Palsu": {
@@ -372,7 +380,7 @@
         "plain_reasons": [
           {
             "type": "danger",
-            "title": "Link asing (djp-coretax-verifikasi.xyz)",
+            "title": "Tautan luar DJP (djp-coretax-verifikasi.xyz)",
             "detail": "Web resmi DJP selalu berakhiran pajak.go.id."
           },
           {
@@ -387,7 +395,7 @@
           "Share info ini ke grup jika pesan beredar."
         ],
         "recommendation": "Jangan klik link atau kasih OTP/PIN. Cek resmi di pajak.go.id / 1500200.",
-        "inference_ms": 15.09
+        "inference_ms": 20.73
       }
     },
     "Pengumuman Resmi DJP": {
@@ -489,7 +497,7 @@
           "Akses layanan pajak langsung di pajak.go.id."
         ],
         "recommendation": "Link resmi pajak.go.id. Tetap jaga kerahasiaan OTP & password.",
-        "inference_ms": 18.48
+        "inference_ms": 20.66
       }
     }
   }
