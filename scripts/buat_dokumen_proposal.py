@@ -13,9 +13,17 @@ from docx.oxml.ns import nsdecls, qn
 from docx.shared import Cm, Pt, RGBColor
 
 try:
-    from scripts.terapkan_metadata_dokumen import export_docx_to_pdf_via_word
+    from scripts.terapkan_metadata_dokumen import (
+        PROPOSAL_METADATA,
+        export_docx_to_pdf_via_word,
+        patch_docx_metadata,
+    )
 except ImportError:
-    from terapkan_metadata_dokumen import export_docx_to_pdf_via_word
+    from terapkan_metadata_dokumen import (
+        PROPOSAL_METADATA,
+        export_docx_to_pdf_via_word,
+        patch_docx_metadata,
+    )
 
 FONT_NAME = "Times New Roman"
 DEFAULT_TEXT_COLOR = RGBColor(0x11, 0x11, 0x11)
@@ -136,10 +144,10 @@ def build_proposal_docx(docx_path: Path) -> None:
     sec = doc.sections[0]
     sec.page_width = Cm(21.0)
     sec.page_height = Cm(29.7)
-    sec.top_margin = Cm(1.5)
-    sec.bottom_margin = Cm(1.4)
-    sec.left_margin = Cm(2.3)
-    sec.right_margin = Cm(2.1)
+    sec.top_margin = Cm(2.0)
+    sec.bottom_margin = Cm(2.0)
+    sec.left_margin = Cm(2.5)
+    sec.right_margin = Cm(2.0)
 
     p_title = doc.add_paragraph()
     p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -161,7 +169,7 @@ def build_proposal_docx(docx_path: Path) -> None:
         ("NIM", ": 240101020194"),
         ("Program Studi", ": PJJ Sistem Informasi"),
         ("Ketua Program Studi", ": Vika Febri Muliati, S.Kom., M.Kom."),
-        ("Dosen Pembimbing", ": Novi Dian Nathasia, S.Kom, MMSI."),
+        ("Dosen Pembimbing", ": Novi Dian Nathasia, S.Kom., MMSI."),
         ("Skema Tugas Akhir", ": Tugas Akhir Prototype (Target TKT Level 6)"),
     ]
     meta_table = doc.add_table(rows=len(meta_rows), cols=2)
@@ -379,7 +387,9 @@ def build_proposal_docx(docx_path: Path) -> None:
             ("94,07%", True, False),
             (", serta ", False, False),
             ("Brier Score 0,02542", True, False),
-            (" pada holdout. Pada uji ketahanan domain pajak, subset uji pajak (n = 45) meraih Accuracy ", False, False),
+            (" dan akurasi ", False, False),
+            ("95,69%", True, False),
+            (" pada holdout (n = 232). Pada uji ketahanan domain pajak, subset uji pajak (n = 45) meraih Accuracy ", False, False),
             ("95,56%", True, False),
             (" (ROC-AUC ", False, False),
             ("0,9960", True, False),
@@ -429,6 +439,14 @@ def build_proposal_docx(docx_path: Path) -> None:
     ):
         _add_body_paragraph(doc, bullet, indent_cm=0.35, first_line_cm=-0.28, space_after_pt=1.5)
 
+    cp = doc.core_properties
+    cp.title = PROPOSAL_METADATA.title
+    cp.subject = PROPOSAL_METADATA.subject
+    cp.author = PROPOSAL_METADATA.author
+    cp.last_modified_by = PROPOSAL_METADATA.last_modified_by
+    cp.keywords = PROPOSAL_METADATA.keywords
+    cp.category = PROPOSAL_METADATA.category
+    cp.comments = PROPOSAL_METADATA.description
     doc.save(str(docx_path))
 
 
@@ -439,7 +457,9 @@ def build_docs() -> None:
     pdf_path = proposal_dir / "usulan-judul-ta-wan-mirza-dhani-240101020194.pdf"
 
     build_proposal_docx(docx_path)
+    patch_docx_metadata(docx_path, PROPOSAL_METADATA)
     out_pdf, pdf_info = export_docx_to_pdf_via_word(docx_path, pdf_path=pdf_path)
+    patch_docx_metadata(docx_path, PROPOSAL_METADATA, stats=pdf_info)
     print("DOCX updated:", docx_path)
     print("PDF exported via Word COM:", out_pdf, pdf_info)
 

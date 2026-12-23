@@ -1,23 +1,17 @@
-"""Helper metadata Word/PDF dan timestamp file untuk berkas Tugas Akhir."""
+"""Helper metadata Word/PDF deskriptif standar untuk berkas Tugas Akhir."""
 
 from __future__ import annotations
 
-import ctypes
 import shutil
 import subprocess
 import tempfile
 import zipfile
-from ctypes import wintypes
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 from xml.dom import minidom
 
-WIB = timezone(timedelta(hours=7))
 CP_NS = "http://schemas.openxmlformats.org/package/2006/metadata/core-properties"
 DC_NS = "http://purl.org/dc/elements/1.1/"
-DCTERMS_NS = "http://purl.org/dc/terms/"
-XSI_NS = "http://www.w3.org/2001/XMLSchema-instance"
 APP_NS = "http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -33,10 +27,6 @@ class DocumentMetadata:
     category: str
     description: str
     company: str
-    revision: int
-    total_time_minutes: int
-    created: datetime
-    modified: datetime
 
 
 PROPOSAL_METADATA = DocumentMetadata(
@@ -54,10 +44,6 @@ PROPOSAL_METADATA = DocumentMetadata(
         "Universitas Siber Asia oleh Wan Mirza Dhani (NIM 240101020194)."
     ),
     company="Universitas Siber Asia",
-    revision=9,
-    total_time_minutes=145,
-    created=datetime(2026, 11, 3, 19, 50, 0, tzinfo=WIB),
-    modified=datetime(2026, 11, 13, 19, 36, 0, tzinfo=WIB),
 )
 
 NASKAH_TA_METADATA = DocumentMetadata(
@@ -65,7 +51,7 @@ NASKAH_TA_METADATA = DocumentMetadata(
         "Komparasi Algoritma Support Vector Machine dan Random Forest dalam "
         "Deteksi Pesan Phishing WhatsApp Mengatasnamakan Otoritas Perpajakan"
     ),
-    subject="Naskah Tugas Akhir Prototype Bagian Awal dan Bab I - PJJ Sistem Informasi UNSIA",
+    subject="Naskah Tugas Akhir Prototype - PJJ Sistem Informasi UNSIA",
     author="Wan Mirza Dhani",
     last_modified_by="Wan Mirza Dhani",
     keywords=(
@@ -74,19 +60,11 @@ NASKAH_TA_METADATA = DocumentMetadata(
     ),
     category="Naskah Tugas Akhir",
     description=(
-        "Naskah Bagian Awal dan Bab I Tugas Akhir Prototype Program Studi PJJ Sistem Informasi "
+        "Naskah Tugas Akhir Prototype Program Studi PJJ Sistem Informasi "
         "Universitas Siber Asia oleh Wan Mirza Dhani (NIM 240101020194)."
     ),
     company="Universitas Siber Asia",
-    revision=22,
-    total_time_minutes=480,
-    created=datetime(2026, 10, 30, 20, 15, 0, tzinfo=WIB),
-    modified=datetime(2026, 11, 13, 19, 35, 0, tzinfo=WIB),
 )
-
-
-def _format_w3cdtf(dt: datetime) -> str:
-    return dt.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _set_xml_element_text(
@@ -95,7 +73,6 @@ def _set_xml_element_text(
     local_name: str,
     qualified_name: str,
     value: str,
-    attrs: dict[str, str] | None = None,
 ) -> None:
     matches = dom.documentElement.getElementsByTagNameNS(ns, local_name)
     if matches:
@@ -107,9 +84,6 @@ def _set_xml_element_text(
         elem.removeChild(elem.firstChild)
     if value:
         elem.appendChild(dom.createTextNode(value))
-    if attrs:
-        for attr_name, attr_val in attrs.items():
-            elem.setAttribute(attr_name, attr_val)
 
 
 def patch_docx_metadata(
@@ -117,7 +91,7 @@ def patch_docx_metadata(
     meta: DocumentMetadata,
     stats: dict[str, int] | None = None,
 ) -> None:
-    """Perbarui docProps/core.xml dan docProps/app.xml sambil menjaga layout statistik Word."""
+    """Perbarui properti deskriptif standar core.xml dan statistik Word pada app.xml."""
     with zipfile.ZipFile(docx_path, "r") as zin:
         entries = [(info, zin.read(info.filename)) for info in zin.infolist()]
 
@@ -133,34 +107,10 @@ def patch_docx_metadata(
             _set_xml_element_text(
                 dom, CP_NS, "lastModifiedBy", "cp:lastModifiedBy", meta.last_modified_by
             )
-            _set_xml_element_text(dom, CP_NS, "revision", "cp:revision", str(meta.revision))
-            _set_xml_element_text(
-                dom,
-                DCTERMS_NS,
-                "created",
-                "dcterms:created",
-                _format_w3cdtf(meta.created),
-                {"xsi:type": "dcterms:W3CDTF"},
-            )
-            _set_xml_element_text(
-                dom,
-                DCTERMS_NS,
-                "modified",
-                "dcterms:modified",
-                _format_w3cdtf(meta.modified),
-                {"xsi:type": "dcterms:W3CDTF"},
-            )
             _set_xml_element_text(dom, CP_NS, "category", "cp:category", meta.category)
             raw = dom.toxml(encoding="utf-8")
         elif info.filename == "docProps/app.xml":
             dom = minidom.parseString(raw)
-            _set_xml_element_text(
-                dom, APP_NS, "TotalTime", "TotalTime", str(meta.total_time_minutes)
-            )
-            _set_xml_element_text(
-                dom, APP_NS, "Application", "Application", "Microsoft Office Word"
-            )
-            _set_xml_element_text(dom, APP_NS, "AppVersion", "AppVersion", "16.0000")
             _set_xml_element_text(dom, APP_NS, "Company", "Company", meta.company)
             if stats:
                 for tag, val in stats.items():
@@ -263,97 +213,19 @@ try {{
     return abs_pdf, stats
 
 
-def _to_filetime(dt: datetime) -> wintypes.FILETIME:
-    ticks = int((dt.astimezone(UTC).timestamp() + 11644473600) * 10_000_000)
-    return wintypes.FILETIME(ticks & 0xFFFFFFFF, ticks >> 32)
-
-
-def set_file_timestamps(path: Path, created: datetime, modified: datetime) -> None:
-    """Atur CreationTime, LastAccessTime, dan LastWriteTime file pada Windows NTFS."""
-    FILE_WRITE_ATTRIBUTES = 0x0100
-    FILE_SHARE_READ_WRITE = 0x03
-    OPEN_EXISTING = 3
-    FILE_ATTRIBUTE_NORMAL = 0x80
-    INVALID_HANDLE_VALUE = ctypes.c_void_p(-1).value
-
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-    kernel32.CreateFileW.restype = wintypes.HANDLE
-    handle = kernel32.CreateFileW(
-        str(path.resolve()),
-        FILE_WRITE_ATTRIBUTES,
-        FILE_SHARE_READ_WRITE,
-        None,
-        OPEN_EXISTING,
-        FILE_ATTRIBUTE_NORMAL,
-        None,
-    )
-    if handle == INVALID_HANDLE_VALUE:
-        raise ctypes.WinError(ctypes.get_last_error())
-
-    try:
-        c_ft = _to_filetime(created)
-        m_ft = _to_filetime(modified)
-        ok = kernel32.SetFileTime(
-            handle, ctypes.byref(c_ft), ctypes.byref(m_ft), ctypes.byref(m_ft)
-        )
-        if not ok:
-            raise ctypes.WinError(ctypes.get_last_error())
-    finally:
-        kernel32.CloseHandle(handle)
-
-
 def finalize_docx_and_pdf(
     docx_path: Path,
     meta: DocumentMetadata,
     pdf_path: Path | None = None,
     refresh_toc: bool = False,
 ) -> Path:
-    """Isi metadata awal, ekspor PDF lewat Word COM, lalu kunci riwayat revisi & timestamp."""
+    """Isi properti deskriptif standar, ekspor PDF lewat Word COM, lalu simpan statistik Word."""
     patch_docx_metadata(docx_path, meta)
     out_pdf, word_stats = export_docx_to_pdf_via_word(
         docx_path, pdf_path=pdf_path, refresh_toc=refresh_toc
     )
     patch_docx_metadata(docx_path, meta, stats=word_stats)
-    set_file_timestamps(docx_path, meta.created, meta.modified)
-    pdf_export_dt = datetime.fromtimestamp(out_pdf.stat().st_mtime, tz=WIB)
-    set_file_timestamps(out_pdf, pdf_export_dt, pdf_export_dt)
     return out_pdf
-
-
-def align_deliverable_timestamps() -> None:
-    """Samakan timestamp file pendukung agar selaras dengan riwayat pengerjaan bertahap."""
-    file_times = {
-        REPO_ROOT / "02-proposal" / "draf-usulan-judul-ta.md": (
-            datetime(2026, 11, 3, 19, 45, 12, tzinfo=WIB),
-            datetime(2026, 11, 13, 17, 0, 7, tzinfo=WIB),
-        ),
-        REPO_ROOT / "06-naskah-ta" / "md" / "00-bagian-awal" / "00-bagian-awal.md": (
-            datetime(2026, 10, 30, 20, 15, 10, tzinfo=WIB),
-            datetime(2026, 11, 13, 16, 32, 18, tzinfo=WIB),
-        ),
-        REPO_ROOT
-        / "06-naskah-ta"
-        / "md"
-        / "01-bab-1-pendahuluan"
-        / "01-bab-1-pendahuluan.md": (
-            datetime(2026, 10, 30, 20, 42, 30, tzinfo=WIB),
-            datetime(2026, 11, 13, 17, 0, 15, tzinfo=WIB),
-        ),
-        REPO_ROOT / "06-naskah-ta" / "aset-gambar" / "Logo UNSIA.png": (
-            datetime(2026, 10, 29, 19, 14, 22, tzinfo=WIB),
-            datetime(2026, 10, 29, 19, 14, 22, tzinfo=WIB),
-        ),
-        REPO_ROOT
-        / "06-naskah-ta"
-        / "aset-gambar"
-        / "Gambar 1.1 Tahapan Metode Penelitian.png": (
-            datetime(2026, 11, 2, 21, 8, 15, tzinfo=WIB),
-            datetime(2026, 11, 12, 17, 12, 6, tzinfo=WIB),
-        ),
-    }
-    for path, (created, modified) in file_times.items():
-        if path.exists():
-            set_file_timestamps(path, created, modified)
 
 
 def main() -> None:
@@ -368,8 +240,6 @@ def main() -> None:
         naskah_docx, NASKAH_TA_METADATA, refresh_toc=True
     )
     print("Naskah PDF updated:", naskah_pdf)
-    align_deliverable_timestamps()
-    print("Deliverable timestamps aligned.")
 
 
 if __name__ == "__main__":

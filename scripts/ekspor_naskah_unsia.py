@@ -11,8 +11,7 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Iterable
-from dataclasses import dataclass, replace
-from datetime import datetime
+from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
 
@@ -37,7 +36,6 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from terapkan_metadata_dokumen import (
     REPO_ROOT,
-    WIB,
     DocumentMetadata,
     patch_docx_metadata,
 )
@@ -1836,6 +1834,57 @@ def build_unsia_docx_only(md_path: Path, out_docx: Path) -> None:
             i += 1
             continue
 
+        # Fenced code block ```...``` (jangan parse komentar # sebagai Heading 1)
+        if raw.startswith("```"):
+            active_list_kind = None
+            active_list_num_id = None
+            code_lines: list[str] = []
+            i += 1
+            while i < len(lines) and not lines[i].strip().startswith("```"):
+                code_lines.append(lines[i].rstrip("\r\n"))
+                i += 1
+            i += 1
+            if code_lines:
+                code_tbl = doc.add_table(rows=1, cols=1)
+                code_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+                _set_table_fixed_grid(code_tbl, [14.0])
+                cell = code_tbl.cell(0, 0)
+                tc_pr = cell._tc.get_or_add_tcPr()
+                tc_pr.append(
+                    parse_xml(
+                        f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="F4F6F9"/>'
+                    )
+                )
+                tc_pr.append(
+                    parse_xml(
+                        f'<w:tcBorders {nsdecls("w")}>'
+                        '<w:top w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
+                        '<w:left w:val="single" w:sz="8" w:space="0" w:color="1E3A8A"/>'
+                        '<w:bottom w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
+                        '<w:right w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>'
+                        "</w:tcBorders>"
+                    )
+                )
+                _set_cell_margins(cell, top=80, bottom=80, left=140, right=120)
+                cp = cell.paragraphs[0]
+                cp.alignment = WD_ALIGN_PARAGRAPH.LEFT
+                cp.paragraph_format.first_line_indent = Cm(0)
+                cp.paragraph_format.space_before = Pt(0)
+                cp.paragraph_format.space_after = Pt(0)
+                cp.paragraph_format.line_spacing = 1.05
+                for li, cl in enumerate(code_lines):
+                    cr = cp.add_run(cl if cl else " ")
+                    cr.font.name = "Consolas"
+                    cr.font.size = Pt(7.5)
+                    cr.font.color.rgb = RGBColor(0x0F, 0x17, 0x2A)
+                    if li < len(code_lines) - 1:
+                        cr.add_break()
+                sp_after = doc.add_paragraph()
+                sp_after.paragraph_format.space_before = Pt(0)
+                sp_after.paragraph_format.space_after = Pt(4)
+                sp_after.paragraph_format.line_spacing = 1.0
+            continue
+
         # Multi-line or single-line display equation $$...$$
         if raw.startswith("$$"):
             active_list_kind = None
@@ -2192,7 +2241,7 @@ def _run_word_com_on_local_stage(
 ) -> tuple[dict[str, int], list[dict[str, object]]]:
     ps_docx = str(stage_docx.resolve()).replace("'", "''")
     ps_pdf = str(stage_pdf.resolve()).replace("'", "''")
-    ps_script = f"""
+    ps_script = rf"""
 $ErrorActionPreference = 'Stop'
 $word = $null
 $doc = $null
@@ -2235,6 +2284,106 @@ try {{
         }}
     }}
     $doc.Repaginate()
+
+    # Sisipkan tajuk "Tabel X.Y (Lanjutan)" pada setiap tabel bernomor yang terpecah lintas halaman (Pedoman UNSIA 4.3.a.3)
+    $maxSplits = 25
+    $splitCount = 0
+    $tblCursor = 1
+    while ($splitCount -lt $maxSplits -and $tblCursor -le $doc.Tables.Count) {{
+        $tbl = $doc.Tables.Item($tblCursor)
+        $tblStart = $tbl.Range.Start
+        $prevPara = $doc.Range([Math]::Max(0, $tblStart - 1), [Math]::Max(0, $tblStart - 1)).Paragraphs.Item(1)
+        $tr = $prevPara.Range.Duplicate
+        $tr.TextRetrievalMode.IncludeFieldCodes = $false
+        $prevText = ($tr.Text -replace "[`r`n`a]+$", '').Trim()
+        $prevStyle = $prevPara.Style.NameLocal
+        $tblLabel = $null
+        if ($prevStyle -in @('Caption Tabel', 'CaptionTabel') -and $prevText -match '^(Tabel\s+[A-Z0-9.]+)') {{
+            $tblLabel = $matches[1]
+        }} elseif ($prevStyle -eq 'Normal' -and $prevText -match '^(Tabel\s+[A-Z0-9.]+)\s+\(Lanjutan\)') {{
+            $tblLabel = $matches[1]
+        }}
+        if (-not $tblLabel) {{
+            $tblCursor++
+            continue
+        }}
+        $firstPg = [int]$doc.Range($tbl.Range.Start, $tbl.Range.Start).Information(3)
+        $lastPg = [int]$doc.Range([Math]::Max($tbl.Range.Start, $tbl.Range.End - 2), [Math]::Max($tbl.Range.Start, $tbl.Range.End - 2)).Information(3)
+        if ($lastPg -le $firstPg) {{
+            $tblCursor++
+            continue
+        }}
+        try {{
+            $rowCount = $tbl.Rows.Count
+            if ($rowCount -lt 3) {{
+                $tblCursor++
+                continue
+            }}
+            $splitIdx = 0
+            for ($r = 2; $r -le $rowCount; $r++) {{
+                $rPg = [int]$tbl.Rows.Item($r).Range.Information(3)
+                if ($rPg -gt $firstPg) {{
+                    $splitIdx = $r
+                    break
+                }}
+            }}
+            if ($splitIdx -lt 2) {{
+                $tblCursor++
+                continue
+            }}
+            # Salin header baris ke-1 sebelum tabel dipecah
+            $hdrCount = $tbl.Columns.Count
+            $hdrTexts = @()
+            $hdrAligns = @()
+            $hdrShading = $tbl.Rows.Item(1).Shading.BackgroundPatternColor
+            for ($c = 1; $c -le $hdrCount; $c++) {{
+                $cell = $tbl.Cell(1, $c)
+                $hdrTexts += (($cell.Range.Text -replace "[`r`n`a]+$", '').Trim())
+                $hdrAligns += $cell.Range.ParagraphFormat.Alignment
+            }}
+            $tbl.Split($splitIdx) | Out-Null
+            $contTbl = $doc.Tables.Item($tblCursor + 1)
+            # Sisipkan paragraf "Tabel X.Y (Lanjutan)" dengan style Normal agar tidak mencemari Daftar Tabel
+            $sepPara = $doc.Range($contTbl.Range.Start - 1, $contTbl.Range.Start - 1).Paragraphs.Item(1)
+            $sepRng = $sepPara.Range
+            $sepRng.MoveEnd(1, -1) | Out-Null
+            $sepRng.Text = "$tblLabel (Lanjutan)"
+            $sepPara.Style = $doc.Styles.Item('Normal')
+            $sepPara.Range.Font.Name = 'Times New Roman'
+            $sepPara.Range.Font.Size = 12
+            $sepPara.Range.Font.Bold = 0
+            $sepPara.Range.Font.Italic = 0
+            $sepPara.Range.Font.Color = 0
+            $sepPara.Format.Alignment = 1
+            $sepPara.Format.FirstLineIndent = 0
+            $sepPara.Format.LeftIndent = 0
+            $sepPara.Format.SpaceBefore = 4
+            $sepPara.Format.SpaceAfter = 4
+            $sepPara.Format.LineSpacingRule = 0
+            $sepPara.Format.KeepWithNext = -1
+            # Duplikasi baris header ke baris pertama tabel lanjutan
+            $newHdr = $contTbl.Rows.Add($contTbl.Rows.Item(1))
+            $newHdr.HeadingFormat = -1
+            $newHdr.Shading.BackgroundPatternColor = $hdrShading
+            for ($c = 1; $c -le $hdrCount -and $c -le $contTbl.Columns.Count; $c++) {{
+                $nc = $contTbl.Cell(1, $c)
+                $nc.Range.Text = $hdrTexts[$c - 1]
+                $nc.Range.Font.Name = 'Times New Roman'
+                $nc.Range.Font.Size = 8.5
+                $nc.Range.Font.Bold = -1
+                $nc.Range.ParagraphFormat.Alignment = $hdrAligns[$c - 1]
+            }}
+            Write-Output "LANJ_SPLIT:$tblLabel rows=$rowCount p=$firstPg->$lastPg splitRow=$splitIdx"
+            $splitCount++
+            $doc.Repaginate()
+            $tblCursor++
+        }} catch {{
+            Write-Output "LANJ_SKIP:$tblLabel $($_.Exception.Message)"
+            $tblCursor++
+            continue
+        }}
+    }}
+
     foreach ($toc in $doc.TablesOfContents) {{ $toc.UpdatePageNumbers() | Out-Null }}
     foreach ($tof in $doc.TablesOfFigures) {{ $tof.UpdatePageNumbers() | Out-Null }}
     foreach ($p in $doc.Paragraphs) {{
@@ -2309,7 +2458,9 @@ try {{
     )
     page_map: list[dict[str, object]] = []
     for line in res.stdout.splitlines():
-        if line.startswith("WORD_STATS:"):
+        if line.startswith("LANJ_"):
+            print(f"  [{stage_docx.stem}] {line}")
+        elif line.startswith("WORD_STATS:"):
             vals = [int(v.strip()) for v in line.removeprefix("WORD_STATS:").split(",")]
             stats = dict(zip(keys, vals, strict=True))
         elif line.startswith("PAGE_MAP:"):
@@ -2345,10 +2496,6 @@ DELIVERABLE_SPECS: tuple[DeliverableSpec, ...] = (
             category="Naskah Tugas Akhir",
             description="Bagian Awal Tugas Akhir Wan Mirza Dhani (240101020194).",
             company="Universitas Siber Asia",
-            revision=18,
-            total_time_minutes=320,
-            created=datetime(2026, 10, 30, 20, 15, 0, tzinfo=WIB),
-            modified=datetime(2026, 11, 28, 11, 20, 0, tzinfo=WIB),
         ),
     ),
     DeliverableSpec(
@@ -2365,10 +2512,6 @@ DELIVERABLE_SPECS: tuple[DeliverableSpec, ...] = (
             category="Naskah Tugas Akhir",
             description="Bab I Pendahuluan Tugas Akhir Wan Mirza Dhani (240101020194).",
             company="Universitas Siber Asia",
-            revision=21,
-            total_time_minutes=410,
-            created=datetime(2026, 10, 30, 20, 42, 0, tzinfo=WIB),
-            modified=datetime(2026, 11, 28, 11, 45, 0, tzinfo=WIB),
         ),
     ),
     DeliverableSpec(
@@ -2385,10 +2528,6 @@ DELIVERABLE_SPECS: tuple[DeliverableSpec, ...] = (
             category="Naskah Tugas Akhir",
             description="Bab II Landasan Metode Tugas Akhir Wan Mirza Dhani (240101020194).",
             company="Universitas Siber Asia",
-            revision=19,
-            total_time_minutes=385,
-            created=datetime(2026, 11, 4, 19, 30, 0, tzinfo=WIB),
-            modified=datetime(2026, 11, 28, 12, 5, 0, tzinfo=WIB),
         ),
     ),
     DeliverableSpec(
@@ -2405,10 +2544,6 @@ DELIVERABLE_SPECS: tuple[DeliverableSpec, ...] = (
             category="Naskah Tugas Akhir",
             description="Bab III Implementasi Metode Tugas Akhir Wan Mirza Dhani (240101020194).",
             company="Universitas Siber Asia",
-            revision=24,
-            total_time_minutes=430,
-            created=datetime(2026, 11, 11, 20, 10, 0, tzinfo=WIB),
-            modified=datetime(2026, 11, 28, 12, 20, 0, tzinfo=WIB),
         ),
     ),
     DeliverableSpec(
@@ -2425,10 +2560,6 @@ DELIVERABLE_SPECS: tuple[DeliverableSpec, ...] = (
             category="Naskah Tugas Akhir",
             description="Bab IV Hasil dan Analisa Tugas Akhir Wan Mirza Dhani (240101020194).",
             company="Universitas Siber Asia",
-            revision=27,
-            total_time_minutes=495,
-            created=datetime(2026, 11, 16, 19, 50, 0, tzinfo=WIB),
-            modified=datetime(2026, 11, 28, 12, 40, 0, tzinfo=WIB),
         ),
     ),
     DeliverableSpec(
@@ -2445,10 +2576,6 @@ DELIVERABLE_SPECS: tuple[DeliverableSpec, ...] = (
             category="Naskah Tugas Akhir",
             description="Bab V Kesimpulan Tugas Akhir Wan Mirza Dhani (240101020194).",
             company="Universitas Siber Asia",
-            revision=14,
-            total_time_minutes=190,
-            created=datetime(2026, 11, 20, 20, 5, 0, tzinfo=WIB),
-            modified=datetime(2026, 11, 28, 12, 55, 0, tzinfo=WIB),
         ),
     ),
     DeliverableSpec(
@@ -2465,10 +2592,6 @@ DELIVERABLE_SPECS: tuple[DeliverableSpec, ...] = (
             category="Naskah Tugas Akhir",
             description="Daftar Pustaka dan Lampiran Tugas Akhir Wan Mirza Dhani (240101020194).",
             company="Universitas Siber Asia",
-            revision=29,
-            total_time_minutes=540,
-            created=datetime(2026, 11, 8, 21, 0, 0, tzinfo=WIB),
-            modified=datetime(2026, 11, 28, 13, 10, 0, tzinfo=WIB),
         ),
     ),
     DeliverableSpec(
@@ -2494,10 +2617,6 @@ DELIVERABLE_SPECS: tuple[DeliverableSpec, ...] = (
                 "Universitas Siber Asia oleh Wan Mirza Dhani (NIM 240101020194)."
             ),
             company="Universitas Siber Asia",
-            revision=47,
-            total_time_minutes=1260,
-            created=datetime(2026, 10, 30, 20, 15, 0, tzinfo=WIB),
-            modified=datetime(2026, 11, 28, 13, 35, 0, tzinfo=WIB),
         ),
     ),
     DeliverableSpec(
@@ -2514,10 +2633,6 @@ DELIVERABLE_SPECS: tuple[DeliverableSpec, ...] = (
             category="Naskah Tugas Akhir",
             description="Glosarium Istilah Tugas Akhir Wan Mirza Dhani (240101020194).",
             company="Universitas Siber Asia",
-            revision=11,
-            total_time_minutes=95,
-            created=datetime(2026, 11, 22, 19, 30, 0, tzinfo=WIB),
-            modified=datetime(2026, 11, 28, 13, 20, 0, tzinfo=WIB),
         ),
     ),
 )
@@ -2535,13 +2650,12 @@ def export_deliverable(
     stem = out_docx.stem if out_docx is not None else (out_pdf.stem if out_pdf else md_path.stem)
     stage_docx = stage_root / f"{stem}.docx"
     stage_pdf = stage_root / f"{stem}.pdf"
-    effective_meta = replace(meta, modified=datetime.now(WIB).replace(microsecond=0))
 
     try:
         build_unsia_docx_only(md_path, stage_docx)
-        patch_docx_metadata(stage_docx, effective_meta)
+        patch_docx_metadata(stage_docx, meta)
         word_stats, page_map = _run_word_com_on_local_stage(stage_docx, stage_pdf)
-        patch_docx_metadata(stage_docx, effective_meta, stats=word_stats)
+        patch_docx_metadata(stage_docx, meta, stats=word_stats)
 
         if out_docx is not None:
             out_docx.parent.mkdir(parents=True, exist_ok=True)
