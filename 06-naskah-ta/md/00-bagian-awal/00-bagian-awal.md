@@ -14,7 +14,7 @@
 
 ## UNIVERSITAS SIBER ASIA
 
-## NOVEMBER 2026
+## DESEMBER 2026
 
 ---
 
@@ -57,7 +57,7 @@ Telah berhasil dipertahankan di hadapan Dewan Penguji dan diterima sebagai bagia
 | :--- | :--- | :--- |
 | Ketua Sidang / Dosen Penguji I | (..........................................) | .......................... |
 | Dosen Penguji II | (..........................................) | .......................... |
-| Dosen Pembimbing | (Novi Dian Nathasia, S.Kom, MMSI.) | .......................... |
+| Dosen Pembimbing | (Novi Dian Nathasia, S.Kom., MMSI.) | .......................... |
 | Ketua Program Studi | (Vika Febri Muliati, S.Kom., M.Kom.) | .......................... |
 | Ditetapkan di | Jakarta | |
 | Tanggal | ...... / ................ / 2026 | |
@@ -66,13 +66,13 @@ Telah berhasil dipertahankan di hadapan Dewan Penguji dan diterima sebagai bagia
 
 # ABSTRAK
 
-Pelaku *phishing* di WhatsApp yang mengaku sebagai Direktorat Jenderal Pajak kerap mengirim berkas `.apk` berbahaya atau tautan *Coretax* palsu. Penelitian ini membandingkan *Support Vector Machine* (`LinearSVC`) dan *Random Forest* memakai pembobotan *Term Frequency-Inverse Document Frequency* (TF-IDF), lalu menanamkan model terbaik ke purwarupa web *Cek Pesan Pajak* serta ekstensi *WhatsApp Web*. *Dataset* induk kurasi berjumlah 1.164 teks (904 pesan singkat umum publik dan 260 pesan pajak berimbang), menghasilkan 1.159 teks unik pascapembersihan kata umum, *stemming* Sastrawi, serta deduplikasi. Pada validasi silang sepuluh lipatan dengan TF-IDF *unigram*-*bigram*, `LinearSVC` meraih *F1-Score* 97,16% (*Accuracy* 97,74%) mengungguli *Random Forest* 94,07% (*Accuracy* 95,25%), serta mencapai *F1-Score* 98,17% pada korpus pajak 260 baris. Uji kontrol membuktikan pelatihan pesan umum saja hanya meraih akurasi 42,22% pada *subset* pajak, sedangkan korpus berimbang mengangkatnya ke 95,56%. Setelah kalibrasi *Platt scaling*, akurasi *holdout* `LinearSVC` (95,69%) berbeda tidak bermakna terhadap *Random Forest* (96,55%; McNemar p = 0,7266), tetapi jauh lebih terkalibrasi (*Brier Score* 0,02542 berbanding 0,04214; *ROC-AUC* 0,9957) dan unggul pada korpus diperluas 2.519 baris (96,03% berbanding 92,46%). Integrasi model bersama penjaga `.apk` dan `pajak.go.id` ke FastAPI serta ekstensi memfasilitasi verifikasi instan dalam uji simulasi lokal.
+Pelaku *phishing* di WhatsApp yang mengaku sebagai Direktorat Jenderal Pajak kerap mengirim berkas `.apk` berbahaya atau tautan *Coretax* palsu. Penelitian ini membandingkan *Support Vector Machine* (`LinearSVC`) dan *Random Forest* memakai pembobotan *Term Frequency-Inverse Document Frequency* (TF-IDF), lalu menanamkan model terbaik ke purwarupa web *Cek Pesan Pajak* serta ekstensi *WhatsApp Web*. *Dataset* induk kurasi berjumlah 1.164 teks (904 pesan singkat umum publik dan 260 pesan pajak berimbang), menghasilkan 1.159 teks unik pascapembersihan kata umum, *stemming* Sastrawi, serta deduplikasi. Pada validasi silang sepuluh lipatan dengan TF-IDF *unigram*-*bigram*, `LinearSVC` meraih *F1-Score* 97,16% (*Accuracy* 97,74%) mengungguli *Random Forest* 94,07% (*Accuracy* 95,25%), serta mencapai *F1-Score* 98,17% pada korpus pajak 260 baris. Uji kontrol membuktikan pelatihan pesan umum saja hanya meraih akurasi 42,22% pada *subset* pajak, sedangkan korpus berimbang mengangkatnya ke 95,56%. Setelah kalibrasi *Platt scaling*, akurasi *holdout* `LinearSVC` (95,69%) berbeda tidak bermakna terhadap *Random Forest* (96,55%; McNemar p = 0,7266), tetapi jauh lebih terkalibrasi (*Brier Score* 0,02542 berbanding 0,04214; luas kurva karakteristik operasi penerima 0,9957) dan unggul pada korpus diperluas 2.519 baris (96,03% berbanding 92,46%). Integrasi model bersama penjaga `.apk` dan `pajak.go.id` ke FastAPI serta ekstensi memfasilitasi verifikasi instan dalam uji simulasi lokal.
 
 Kata Kunci: Deteksi Phishing, Otoritas Perpajakan, Random Forest, Support Vector Machine, TF-IDF.
 
 # ABSTRACT
 
-Scammers impersonating Indonesia's Directorate General of Taxes on WhatsApp frequently send malicious `.apk` files or fake Coretax links. This study compares Support Vector Machine (`LinearSVC`) and Random Forest classifiers using Term Frequency-Inverse Document Frequency (TF-IDF) features, embedding the calibrated winner into the *Cek Pesan Pajak* web prototype and a WhatsApp Web extension. The curated primary dataset comprises 1,164 Indonesian texts (904 public short messages and 260 balanced tax messages), yielding 1,159 unique texts after stopword removal, Sastrawi stemming, and deduplication. Under ten-fold cross-validation on unigram-bigram TF-IDF, `LinearSVC` achieved a 97.16% F1-Score (97.74% accuracy) over Random Forest at 94.07% (95.25% accuracy), while reaching 98.17% on the 260-row tax corpus. Training on general messages alone reached 42.22% accuracy on the tax subset, whereas balanced curation lifted it to 95.56%. Following Platt scaling, `LinearSVC` holdout accuracy (95.69%) did not differ significantly from Random Forest (96.55%; McNemar p = 0.7266), yet proved better calibrated (Brier Score 0.02542 versus 0.04214; ROC-AUC 0.9957) and led on the 2,519-row corpus (96.03% versus 92.46%). Integrating the model with `.apk` and `pajak.go.id` guards into FastAPI and the extension supports instant verification in local simulation tests.
+Scammers impersonating Indonesia's Directorate General of Taxes on WhatsApp frequently send malicious `.apk` files or fake Coretax links. This study compares Support Vector Machine (`LinearSVC`) and Random Forest classifiers using Term Frequency-Inverse Document Frequency (TF-IDF) features, embedding the calibrated winner into the *Cek Pesan Pajak* web prototype and a WhatsApp Web extension. The curated primary dataset comprises 1,164 Indonesian texts (904 public short messages and 260 balanced tax messages), yielding 1,159 unique texts after stopword removal, Sastrawi stemming, and deduplication. Under ten-fold cross-validation on unigram-bigram TF-IDF, `LinearSVC` achieved a 97.16% F1-Score (97.74% accuracy) over Random Forest at 94.07% (95.25% accuracy), while reaching 98.17% on the 260-row tax corpus. Training on general messages alone reached 42.22% accuracy on the tax subset, whereas balanced curation lifted it to 95.56%. Following Platt scaling, `LinearSVC` holdout accuracy (95.69%) did not differ significantly from Random Forest (96.55%; McNemar p = 0.7266), yet proved better calibrated (Brier Score 0.02542 versus 0.04214; area under the receiver operating characteristic curve 0.9957) and led on the 2,519-row corpus (96.03% versus 92.46%). Integrating the model with `.apk` and `pajak.go.id` guards into FastAPI and the extension supports instant verification in local simulation tests.
 
 Keywords: Phishing Detection, Random Forest, Support Vector Machine, Tax Authority, TF-IDF.
 
@@ -90,7 +90,7 @@ Topik ini dipilih karena penipuan lewat WhatsApp yang mencatut otoritas perpajak
 
 3. Ibu Vika Febri Muliati, S.Kom., M.Kom., selaku Ketua Program Studi PJJ Sistem Informasi Universitas Siber Asia. Beliau senantiasa memberikan arahan akademik selama penulis menempuh studi.
 
-4. Bapak Novi Dian Nathasia, S.Kom, MMSI., selaku Dosen Pembimbing Tugas Akhir. Beliau meluangkan waktu dan pikiran untuk membimbing penulis hingga penelitian ini selesai.
+4. Bapak Novi Dian Nathasia, S.Kom., MMSI., selaku Dosen Pembimbing Tugas Akhir. Beliau meluangkan waktu dan pikiran untuk membimbing penulis hingga penelitian ini selesai.
 
 5. Seluruh dosen pengajar Program Studi PJJ Sistem Informasi Universitas Siber Asia. Ilmu sistem informasi yang dibagikan sangat bermanfaat bagi penyusunan penelitian ini.
 
@@ -102,7 +102,7 @@ Penulis menyadari laporan Tugas Akhir ini masih memiliki sejumlah keterbatasan y
 
 | Tempat dan Waktu Penyusunan | Identitas Penyusun |
 | :--- | :---: |
-| Jakarta, November 2026 | **Penulis** |
+| Jakarta, Desember 2026 | **Penulis** |
 
 ---
 
@@ -143,12 +143,12 @@ Penulis menyadari laporan Tugas Akhir ini masih memiliki sejumlah keterbatasan y
 | 3.2 Implementasi Kurasi Korpus dan Praproses Teks | 16 |
 | 3.3 Implementasi Pelatihan Model, Penyetelan Hiperparameter, dan Kalibrasi | 17 |
 | 3.4 Implementasi Purwarupa Sistem Terpadu Tingkat Kesiapan Teknologi 6 | 19 |
-| 3.5 Skenario Pengujian Sistem dan Kesiapan Evaluasi | 20 |
+| 3.5 Skenario Pengujian Sistem dan Kesiapan Evaluasi | 21 |
 | Bab IV Hasil dan Analisa | 22 |
 | 4.1 Hasil Eksperimen Komparasi Klasifikasi dan Penyetelan Hiperparameter | 22 |
 | 4.2 Analisis Kalibrasi Probabilitas dan Studi Ablatif Fitur | 24 |
 | 4.3 Analisis Ketahanan Bias Kata Kunci Pajak dan Generalisasi Lintas Korpus | 25 |
-| 4.4 Analisis Interpretabilitas Fitur dan Kesalahan Prediksi | 26 |
+| 4.4 Analisis Interpretabilitas Fitur dan Kesalahan Prediksi | 25 |
 | 4.5 Hasil Pengujian Purwarupa Web, Ekstensi *WhatsApp Web*, dan Kondisi Nyata | 26 |
 | 4.6 Sintesis Penyelesaian Rumusan Masalah dan Pencapaian Tujuan Penelitian | 28 |
 | Bab V Kesimpulan | 29 |
@@ -159,8 +159,8 @@ Penulis menyadari laporan Tugas Akhir ini masih memiliki sejumlah keterbatasan y
 | Lampiran 1. Matriks Penelitian Terdahulu | 36 |
 | Lampiran 2. Jadwal, Alat, Bahan, dan Definisi Operasional | 37 |
 | Lampiran 3. Pemetaan Modul Kode, Kontrak API, Matriks Skenario Uji, dan Rancangan Antarmuka | 39 |
-| Lampiran 4. Evaluasi ROC-PR, Studi Ablatif, Bobot Fitur, Analisis Kesalahan, dan Hasil Uji Purwarupa | 42 |
-| Lampiran 5. Daftar Riwayat Hidup Penulis | 48 |
+| Lampiran 4. Evaluasi ROC-PR, Studi Ablatif, Bobot Fitur, Analisis Kesalahan, dan Hasil Uji Purwarupa | 44 |
+| Lampiran 5. Daftar Riwayat Hidup Penulis | 50 |
 
 ---
 
@@ -174,12 +174,14 @@ Penulis menyadari laporan Tugas Akhir ini masih memiliki sejumlah keterbatasan y
 | Gambar 4.1 | Perbandingan *Confusion Matrix* Uji *Holdout* | 24 |
 | Gambar 4.2 | Evaluasi Kalibrasi Probabilitas Model | 24 |
 | Gambar 4.3 | Tangkapan Layar Antarmuka Web *Cek Pesan Pajak* dan Respons API | 27 |
-| Gambar L.1 | Rancangan Antarmuka Web *Cek Pesan Pajak* dan Ekstensi *WhatsApp Web* | 41 |
-| Gambar L.2 | Evaluasi Diskriminatif Kurva ROC dan *Precision-Recall* | 42 |
-| Gambar L.3 | Analisis Interpretabilitas Fitur TF-IDF Terbaik | 43 |
-| Gambar L.4 | Komparasi Generalisasi Lintas Korpus dan *Subset* Pajak | 46 |
-| Gambar L.5 | Analisis Interpretabilitas Model Berbasis SHAP | 46 |
-| Gambar L.6 | Tangkapan Layar Ekstensi Chrome pada Simulasi *WhatsApp Web* | 47 |
+| Gambar L.1 | Rancangan Antarmuka Web *Cek Pesan Pajak* dan Ekstensi *WhatsApp Web* | 42 |
+| Gambar L.2 | Diagram *Use Case* Sistem *Cek Pesan Pajak* (TKT Level 6) | 42 |
+| Gambar L.3 | Diagram *Sequence* Alur Inferensi Pesan Pajak | 43 |
+| Gambar L.4 | Evaluasi Diskriminatif Kurva ROC dan *Precision-Recall* | 44 |
+| Gambar L.5 | Analisis Interpretabilitas Fitur TF-IDF Terbaik | 45 |
+| Gambar L.6 | Komparasi Generalisasi Lintas Korpus dan *Subset* Pajak | 48 |
+| Gambar L.7 | Analisis Interpretabilitas Model Berbasis SHAP | 48 |
+| Gambar L.8 | Tampilan Halaman Simulasi *WhatsApp Web* dan *Popup* Ekstensi | 49 |
 
 ---
 
@@ -190,19 +192,19 @@ Penulis menyadari laporan Tugas Akhir ini masih memiliki sejumlah keterbatasan y
 | Tabel 1.1 | Komposisi Korpus *Dataset* Penelitian | 5 |
 | Tabel 3.1 | Konfigurasi Ruang Pencarian Hiperparameter pada Penyetelan 10-Fold CV | 18 |
 | Tabel 4.1 | Hasil Komparasi Kinerja Klasifikasi pada Berbagai Tahap Evaluasi | 23 |
-| Tabel 4.2 | Perbandingan Hasil Pengujian Penelitian terhadap Kondisi Nyata Operasional | 27 |
+| Tabel 4.2 | Perbandingan Hasil Pengujian Penelitian terhadap Kondisi Nyata Operasional | 28 |
 | Tabel 4.3 | Matriks Penyelesaian Rumusan Masalah melalui Tujuan, Implementasi, dan Hasil Penelitian | 28 |
 | Tabel L.1 | Matriks Penelitian Terdahulu | 36 |
 | Tabel L.2 | Jadwal Pelaksanaan Penelitian | 37 |
 | Tabel L.3 | Spesifikasi Alat dan Bahan Penelitian | 37 |
 | Tabel L.4 | Definisi Operasional Variabel dan Parameter Penelitian | 38 |
 | Tabel L.5 | Pemetaan Modul Kode Sumber terhadap Tahapan Metodologi Penelitian | 39 |
-| Tabel L.6 | Spesifikasi Titik Akhir Layanan Web dan REST API FastAPI | 39 |
+| Tabel L.6 | Spesifikasi Titik Akhir Layanan Web dan REST API FastAPI | 40 |
 | Tabel L.7 | Matriks Skenario Pengujian Otomatis Purwarupa dan Integritas Sistem | 40 |
-| Tabel L.8 | Hasil Studi Ablatif Praproses dan Representasi Fitur TF-IDF | 42 |
-| Tabel L.9 | Perbandingan Fitur Teratas `LinearSVC` dan *Random Forest* | 43 |
-| Tabel L.10 | Ringkasan Analisis Kesalahan Prediksi pada Himpunan Uji *Holdout* | 43 |
-| Tabel L.11 | Hasil Pengujian Fungsional Otomatis dan Latensi Inferensi Purwarupa | 44 |
-| Tabel L.12 | Komparasi Hasil Penelitian terhadap Studi Terdahulu | 47 |
+| Tabel L.8 | Hasil Studi Ablatif Praproses dan Representasi Fitur TF-IDF | 44 |
+| Tabel L.9 | Perbandingan Fitur Teratas `LinearSVC` dan *Random Forest* | 45 |
+| Tabel L.10 | Ringkasan Analisis Kesalahan Prediksi pada Himpunan Uji *Holdout* | 46 |
+| Tabel L.11 | Hasil Pengujian Fungsional Otomatis dan Latensi Inferensi Purwarupa | 46 |
+| Tabel L.12 | Komparasi Hasil Penelitian terhadap Studi Terdahulu | 49 |
 
 ---

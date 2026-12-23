@@ -22,7 +22,7 @@
 
 ## 2. Dataset, Kurasi & *Keyword Bias*
 - **Korpus (*Corpus*)**: Kumpulan teks terstruktur yang digunakan untuk melatih dan menguji model NLP.
-- **Korpus Dasar SMS (904 baris)**: Dataset publik SMS berbahasa Indonesia (Rahmi & Wibisono: **335** penipuan, **569** normal), hasil penyaringan dari total **1.143 baris CSV** setelah mengeksklusi **239** pesan promo/operator.
+- **Korpus Dasar SMS (904 baris)**: Dataset publik SMS berbahasa Indonesia (Rahmi; berlisensi CC BY-SA 4.0 bersama pembimbing Yudi Wibisono: **335** penipuan, **569** normal), hasil penyaringan dari total **1.143 baris CSV** setelah mengeksklusi **239** pesan promo/operator.
 - **Korpus Spesifik Pajak (260 baris)**: Kumpulan pesan bertema perpajakan yang seimbang (**130** *phishing* dari **12 kategori modus** dan **130** pesan resmi/normal dari **10 kategori layanan**), direkonstruksi secara terkurasi dari **65 dari 68 sumber publik** periode 2021–2026 (mayoritas 2024–2026) tanpa data rahasia internal.
 - **Dataset Gabungan Utama (1.164 mentah / 1.159 teks unik)**: Gabungan 904 korpus SMS dasar + 260 korpus spesifik pajak (`465` penipuan, `699` normal; setelah deduplikasi `5` baris Sastrawi identik tersisa **1.159** teks unik: `462` penipuan, `697` aman).
 - ***Stratified Train-Test Split* (80:20)**: Pembagian 1.159 teks unik menjadi **927 data latih** dan **232 data uji** dengan menjaga proporsi kelas tetap sama di kedua bagian.
@@ -63,8 +63,8 @@
 ---
 
 ## 6. Arsitektur Purwarupa & Kesiapan Teknologi
-- **TKT Level 6 (*Tingkat Kesiapan Teknologi*)**: Purwarupa sistem terpadu yang didemonstrasikan pada lingkungan simulasi lokal (`/simulasi-wa` dan `TestClient` sekuensial sesuai *Permenristekdikti No. 42 Tahun 2016*), lulus `29/29` pengujian Pytest dalam `7,88` detik.
-- **REST API (`FastAPI` & `app/backend/jalankan-server.bat`)**: Layanan *backend* (`allow_private_network=True`, *security headers*, *rate limiter*) berlatensi rata-rata **35,651 ms/pesan** (*P95* **52,524 ms**; maks. **62,120 ms**) pada *in-process* `POST /predict` dan **50,295 ms total** (**1,006 ms/pesan**) pada *batch* 50 pesan.
+- **TKT Level 6 (*Tingkat Kesiapan Teknologi*)**: Purwarupa sistem terpadu yang didemonstrasikan pada lingkungan simulasi lokal (`/simulasi-wa` dan `TestClient` sekuensial sesuai *Permenristekdikti No. 42 Tahun 2016*), lulus `31/31` pengujian Pytest dalam `7,26` detik.
+- **REST API (`FastAPI` & `app/backend/jalankan-server.bat`)**: Layanan *backend* (`allow_private_network=True`, *security headers*, *rate limiter*) berlatensi rata-rata **34,427 ms/pesan** (*P95* **51,360 ms**; maks. **74,558 ms**) pada *in-process* `POST /predict` dan **117,553 ms total** (**2,351 ms/pesan**) pada *batch* 50 pesan.
 - **Ekstensi Peramban *WhatsApp Web* (`Manifest V3`)**: Pengaya Chrome/Edge (`background.js`, `content.js`, `popup.html`) yang memindai gelembung pesan (`>= 8` karakter) dan lampiran `.apk` secara langsung tanpa salin-tempel.
 - **Antarmuka Web *Cek Pesan Pajak* (`app/frontend/`)**: Aplikasi web tiga tab (*Cek Pesan*, *Web Resmi & Ciri Scam*, *Darurat .apk*) berprasetel cepat (*File .apk Palsu*, *Link Pajak Palsu*, *Chat Resmi DJP*), sorotan bahaya interaktif, dan modal info akademik di *footer*.
 - ***Explainable Detection* (XAI & SHAP)**: Penjelasan pemicu bahaya berbahasa awam berdasarkan perkalian TF-IDF dan `coef_` `LinearSVC`, divalidasi global melalui `LinearExplainer` dan `TreeExplainer` SHAP pada `n = 232`.

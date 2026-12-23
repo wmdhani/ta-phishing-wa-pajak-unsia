@@ -70,7 +70,9 @@
 
 [35] M. Sokolova and G. Lapalme, “A systematic analysis of performance measures for classification tasks,” *Information Processing & Management*, vol. 45, no. 4, pp. 427-437, Jul. 2009, doi: 10.1016/j.ipm.2009.03.002.
 
-[36] S. C. Saragih, “Indonesian SMS Spam Classifier Dataset,” *GitHub Repository*, 2024. [Online]. Available: https://github.com/Sctian514/Indonesian-sms-spam-classifier [Accessed: Nov. 2026].
+[36] R. Caruana and A. Niculescu-Mizil, “Data mining in metric space: An empirical analysis of supervised learning performance criteria,” in *Proc. 10th ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining (KDD '04)*, Seattle, WA, USA, Aug. 2004, pp. 69-78, doi: 10.1145/1014052.1014063.
+
+[37] S. C. Saragih, “Indonesian SMS Spam Classifier Dataset,” *GitHub Repository*, 2024. [Online]. Available: https://github.com/Sctian514/Indonesian-sms-spam-classifier [Accessed: Nov. 2026].
 
 ---
 
@@ -87,7 +89,7 @@ Tabel L.1 Matriks Penelitian Terdahulu
 | Theodorus dkk. (2021) [7] | 4.125 SMS Indonesia 3 kelas (*Bag of Words* 1.500) | RF (94,62%), *LogReg* (94,57%), XGBoost (94,52%), SVM (94,38%) | Korpus Indonesia luas, belum menyasar *phishing* pajak |
 | Irawan dkk. (2021) [8] | 5.571 SMS Inggris UCI (4.824 *ham*, 747 *spam*) | *Bagging* (97,4%), RF (96,8%), NB (96,4%), SVM (86,5%) | Berbahasa Inggris; SVM diuji tanpa penyetelan parameter |
 | Al Ghofany dkk. (2022) [9] | 500 SMS Indonesia (Nazief-Adriani, TF-IDF & TF-RF) | TF-IDF: SVM *Sigmoid* (99,60%), Linear (99,52%); TF-RF (100%) | Menguji *stemming* lokal, belum menguji *Random Forest* |
-| Astuti dkk. (2024) [10] | 5.572 SMS Inggris UCI memakai TF-IDF | SVC *Sigmoid* (97,93%; *F1* 95%) vs RF (97,28%; *F1* 94%) | Tanpa praproses Indonesia; selisih cacah uji 1.839 baris |
+| Astuti dkk. (2024) [10] | 5.574 SMS Inggris UCI (4.825 *ham* + 747 *spam*; teks PDF) | SVC *Sigmoid* (97,93%; *F1* 95%) vs RF (97,28%; *F1* 94%) | Tanpa praproses Indonesia; selisih aritmetika sumber & uji 1.839 |
 | Tampinongkol dkk. (2024) [11] | 59.899 URL (9 fitur leksikal tautan, *split* 80:20) | *Random Forest* (84,95%) vs SVM *default* (77,43%) | Fokus struktur URL, belum menganalisis isi pesan teks |
 | Al Tawil dkk. (2024) [12] | 18.650 surel Inggris (TF-IDF, *Word2Vec*, BERT) | RF TF-IDF (*F1* 0,98; 40,39 dtk) vs BERT (*F1* 0,99; 1.012,66 dtk) | Mengukur efisiensi TF-IDF, tidak membandingkan SVM |
 | Ningtias dkk. (2026) [13] | 5.572 SMS Inggris (TF-IDF + `GridSearchCV`) | Linear SVM (98,39%; *F1* 0,9371) vs RF (95,96%; *F1* 0,8421) | Menunjukkan keunggulan Linear SVM, namun membuang URL |
@@ -127,7 +129,7 @@ Tabel L.3 Spesifikasi Alat dan Bahan Penelitian
 | Korpus SMS Publik | `Rahmi 2016 Korpus SMS Spam Utama v1.csv` | 904 SMS Indonesia (335 *phishing*, 569 aman); 239 promo disisihkan [6] |
 | Korpus Khusus Pajak | `Dataset Pajak Terkurasi 260 Baris.csv` | 260 teks pajak seimbang (130 *phishing*, 110 resmi DJP, 20 normal) [2], [5] |
 | Korpus Gabungan Induk | `Dataset Gabungan Utama Biner 1164 Baris.csv` | 1.164 baris (1.159 unik pasca-Sastrawi) terverifikasi SHA-256 [2], [5], [6] |
-| Korpus Diperluas | `Dataset Gabungan Diperluas Biner 2521 Baris.csv` | 2.521 baris (2.519 unik), termasuk 1.360 pesan eksternal [7], [36] |
+| Korpus Diperluas | `Dataset Gabungan Diperluas Biner 2521 Baris.csv` | 2.521 baris (2.519 unik), termasuk 1.360 pesan eksternal [7], [37] |
 
 Sumber: Dokumentasi Lingkungan Penelitian (2026).
 
@@ -142,7 +144,7 @@ Tabel L.4 Definisi Operasional Variabel dan Parameter Penelitian
 | Parameter `LinearSVC` | *Hyperparameter* | 12 kandidat: `C` {0,1; 0,25; 0,5; 1,0; 2,0; 5,0}, `class_weight` {None, balanced}, `max_iter=5000` [27], [28] |
 | Parameter *Random Forest* | *Hyperparameter* | 24 kandidat: `n_estimators` {100, 200, 300}, `max_depth` {None, 30}, `min_samples_split` {2, 5}, `class_weight` [28], [31] |
 | Kalibrasi *Platt* | Kalibrasi | `CalibratedClassifierCV` (`method="sigmoid"`, `cv=5`) merata-ratakan lima submodel [28], [29], [30] |
-| Metrik Kinerja | Skala Rasio (0–1) | *Accuracy*, *Precision*, *Recall*, *F1*, *ROC-AUC*, *PR-AUC*, *Brier Score*, dan *Log Loss* ($\epsilon = 10^{-15}$) [35] |
+| Metrik Kinerja | Skala Rasio (0–1) | *Accuracy*, *Precision*, *Recall*, *F1*, *ROC-AUC* [35]; *PR-AUC*, *Brier Score*, *Log Loss* ($\epsilon = 10^{-15}$) [36] |
 | Kelayakan TKT Level 6 | Indikator Sistem | Latensi <100 ms; daftar putih `pajak.go.id`; risiko TINGGI (`.apk` / $p \ge 0,75$), SEDANG, RENDAH [19], [25] |
 
 Sumber: Sintesis Metodologi Penelitian (2026).
@@ -162,7 +164,7 @@ Tabel L.5 Pemetaan Modul Kode Sumber terhadap Tahapan Metodologi Penelitian
 | `app/backend/api.py` | Layanan REST API | Peladen FastAPI (`v2.1.0`) beserta skrip peluncur untuk antarmuka web dan ekstensi |
 | `app/frontend/` | Antarmuka Web | Halaman responsif *Cek Pesan Pajak* dan modal evaluasi TA untuk demo sidang |
 | `app/extension/` | Ekstensi *WhatsApp Web* | Ekstensi Chrome *Manifest V3* (`v1.2.0`) untuk pemindaian dan lencana risiko langsung |
-| `tests/` | Verifikasi Otomatis | Menjalankan 29 fungsi uji `pytest` atas data, model, keamanan, dan kontrak API |
+| `tests/` | Verifikasi Otomatis | Menjalankan 31 fungsi uji `pytest` atas data, model, keamanan, *guardrail*, dan kontrak API |
 
 Sumber: Dokumentasi Rekayasa Perangkat Lunak Penelitian (2026).
 
@@ -200,6 +202,8 @@ Tabel L.7 Matriks Skenario Pengujian Otomatis Purwarupa dan Integritas Sistem
 | `UJI-14` | Batas *Batch* & Kuota | *Batch* >100.000 kar., *rate limit* 429, & paritas skor | HTTP 422, HTTP 429 + `Retry-After`, skor sama |
 | `UJI-15` | *Guard* Model Absen | Akses layanan ketika berkas `.joblib` tidak tersedia | HTTP 503 tanpa membocorkan jalur direktori peladen |
 | `UJI-16` | `/api/academic-summary` | Kelengkapan metadata, tabel evaluasi, & data latensi | HTTP 200 memuat seluruh metrik p50 dan rata-rata |
+| `UJI-17` | *Guardrail* Resmi DJP | Pesan `www.pajak.go.id` tanpa `.apk` dengan `p=0,88` | Tertahan di `SEDANG / WASPADA` + alasan tautan resmi |
+| `UJI-18` | Prioritas `.apk` vs Resmi | Pesan memuat `pajak.go.id` sekaligus `.apk` (`p=0,45`) | Eskalasi ke `TINGGI`, `label=1`, `has_apk=True` |
 
 Sumber: Implementasi Pengujian Otomatis `pytest` pada Direktori `tests/` (2026).
 
@@ -207,11 +211,76 @@ Sumber: Implementasi Pengujian Otomatis `pytest` pada Direktori `tests/` (2026).
 
 Gambar L.1 Rancangan Antarmuka Web *Cek Pesan Pajak* dan Ekstensi *WhatsApp Web*.
 
+![Diagram Use Case Sistem Cek Pesan Pajak](../../aset-gambar/Gambar L.7 Diagram Use Case Sistem Cek Pesan Pajak.png)
+
+Gambar L.2 Diagram *Use Case* Sistem *Cek Pesan Pajak* (TKT Level 6).
+
+![Diagram Sequence Alur Inferensi Pesan Pajak](../../aset-gambar/Gambar L.8 Diagram Sequence Alur Inferensi Pesan Pajak.png)
+
+Gambar L.3 Diagram *Sequence* Alur Inferensi Pesan Pajak.
+
+Cuplikan kode sumber inti sistem berikut mendokumentasikan alur praproses, *guardrail* domain resmi, titik akhir `POST /predict`, serta pemindaian DOM ekstensi:
+
+```python
+# ml/eksperimen_baseline.py — Praproses teks dan token entitas
+def clean_text(text: str) -> str:
+    text = str(text).lower()
+    text = re.sub(r"\.apk\b", " token_apk ", text)
+    text = URL_PATTERN.sub(" token_url ", text)
+    text = re.sub(r"[^a-z0-9\s_]", " ", text)
+    processed = []
+    for tok in text.split():
+        if tok in SPECIAL_TOKENS:
+            processed.append(tok)
+            continue
+        if tok in STOP_WORDS:
+            continue
+        processed.append(STEM_WORD(tok) if tok.isalpha() and len(tok) > 2 else tok)
+    return " ".join(processed)
+```
+
+```python
+# app/backend/inference.py — Guardrail domain resmi & prioritas .apk
+has_official_only = bool(
+    heuristics["official_domains"]
+    and not heuristics["has_apk"]
+    and not heuristics["suspicious_domains"]
+)
+if heuristics["has_apk"] and svm_prob < 0.75:
+    risk_level, label = "TINGGI", 1
+elif has_official_only and svm_prob >= 0.50:
+    risk_level = "SEDANG"  # Tahan pesan resmi pajak.go.id di WASPADA
+elif svm_prob >= 0.75:
+    risk_level = "TINGGI"
+elif svm_prob >= 0.50 or heuristics["suspicious_domains"]:
+    risk_level = "SEDANG"
+else:
+    risk_level = "RENDAH"
+```
+
+```python
+# app/backend/api.py — Endpoint inferensi tunggal FastAPI
+@app.post("/predict", response_model=PredictResponse)
+def predict(req: PredictRequest) -> dict[str, Any]:
+    t0 = time.perf_counter()
+    result = predict_message(req.text, top_k=req.top_k)
+    result["inference_ms"] = round((time.perf_counter() - t0) * 1000, 2)
+    return result
+```
+
+```javascript
+// app/extension/content.js — Pengiriman pesan dari DOM ke service worker MV3
+chrome.runtime.sendMessage({ type: "WA_PAJAK_PREDICT", text, topK: 5 }, (reply) => {
+  if (reply && reply.ok) renderResultBadge(wrap, reply.data);
+  else renderErrorBadge(wrap, (reply && reply.error) || "Server port 8000 belum aktif.");
+});
+```
+
 ## Lampiran 4. Evaluasi ROC-PR, Studi Ablatif, Bobot Fitur, Analisis Kesalahan, dan Hasil Uji Purwarupa
 
 ![Evaluasi Diskriminatif Kurva ROC dan Precision-Recall](../../aset-gambar/Gambar L.2 Evaluasi Diskriminatif Kurva ROC dan Precision-Recall.png)
 
-Gambar L.2 Evaluasi Diskriminatif Kurva ROC dan *Precision-Recall*.
+Gambar L.4 Evaluasi Diskriminatif Kurva ROC dan *Precision-Recall*.
 
 Tabel L.8 Hasil Studi Ablatif Praproses dan Representasi Fitur TF-IDF
 
@@ -234,7 +303,7 @@ Sumber: Hasil Studi Ablatif `05-hasil-evaluasi/csv/studi_ablatif_fitur.csv` (202
 
 ![Analisis Interpretabilitas Fitur TF-IDF Terbaik](../../aset-gambar/Gambar L.3 Analisis Interpretabilitas Fitur TF-IDF Terbaik.png)
 
-Gambar L.3 Analisis Interpretabilitas Fitur TF-IDF Terbaik.
+Gambar L.5 Analisis Interpretabilitas Fitur TF-IDF Terbaik.
 
 Tabel L.9 Perbandingan Fitur Teratas `LinearSVC` dan *Random Forest*
 
@@ -275,49 +344,51 @@ Tabel L.11 Hasil Pengujian Fungsional Otomatis dan Latensi Inferensi Purwarupa
 
 | Kode | Subjek & Kondisi Uji | Sampel | Hasil Terukur | Status |
 | :--- | :--- | :---: | :--- | :---: |
-| `UJI-01` | `GET /health` kesiapan peladen | 1 | HTTP 200, model aktif (230 ms) | Lulus |
-| `UJI-02` | `POST /predict` berkas `.apk` | 1 | Label 1, `has_apk=True`, TINGGI (190 ms) | Lulus |
-| `UJI-03` | `POST /predict` domain tiruan & jam `17.00` | 1 | Label 1, jam `17.00` tidak ditandai (10 ms) | Lulus |
-| `UJI-04` | `POST /predict` pengumuman `djponline.pajak.go.id` | 1 | Label 0, domain resmi terdeteksi (20 ms) | Lulus |
+| `UJI-01` | `GET /health` kesiapan peladen | 1 | HTTP 200, model aktif (180 ms) | Lulus |
+| `UJI-02` | `POST /predict` berkas `.apk` | 1 | Label 1, `has_apk=True`, TINGGI (150 ms) | Lulus |
+| `UJI-03` | `POST /predict` domain tiruan & jam `17.00` | 1 | Label 1, jam `17.00` tidak ditandai (40 ms) | Lulus |
+| `UJI-04` | `POST /predict` pengumuman `djponline.pajak.go.id` | 1 | Label 0, domain resmi terdeteksi (40 ms) | Lulus |
 | `UJI-05` | Uji domain pengecoh `pajak.go.id.evil.com` | 1 | Mengembalikan `False` untuk tiruan (<1 ms) | Lulus |
 | `UJI-06` | `POST /predict` masukan spasi kosong | 1 | Ditolak dengan status HTTP 422 (<1 ms) | Lulus |
 | `UJI-07` | `POST /predict/batch` 3 pesan & batas 5.000 kar. | 1 | HTTP 200 `total=3` dan HTTP 422 (30 ms) | Lulus |
 | `UJI-08` | Penjaga angka jam `16.00` dan `Rp1.500.000` | 1 | Domain mencurigakan kosong, RENDAH (30 ms) | Lulus |
-| `UJI-09a` | *Endpoint* `/`, `/simulasi-wa`, prasetel, & ringkasan | 1 | HTTP 200 beserta *header* keamanan (150 ms) | Lulus |
+| `UJI-09a` | *Endpoint* `/`, `/simulasi-wa`, prasetel, & ringkasan | 1 | HTTP 200 beserta *header* keamanan (130 ms) | Lulus |
 | `UJI-09b` | Pembatas laju per IP vs pengecualian lokal | 1 | Tolak permintaan ke-3 pada batas 2 (<1 ms) | Lulus |
-| `UJI-10` | Suite integritas 5 korpus, SHA-256, & Platt | 13 | Seluruh 13 kasus uji lulus (1.870 ms) | Lulus |
-| `UJI-11` | `POST /predict` tautan berakhiran `.apk` | 1 | `has_apk=True`, domain ditandai (30 ms) | Lulus |
+| `UJI-10` | Suite integritas 5 korpus, SHA-256, & Platt | 13 | Seluruh 13 kasus uji lulus (1.730 ms) | Lulus |
+| `UJI-11` | `POST /predict` tautan berakhiran `.apk` | 1 | `has_apk=True`, domain ditandai (40 ms) | Lulus |
 | `UJI-12` | *Header* `Content-Security-Policy` & izin | 1 | Direktif CSP ketat dan izin aktif (40 ms) | Lulus |
-| `UJI-13` | CORS *allowlist* & akses jaringan privat | 1 | Origin sah lolos *preflight*; asing ditolak (30 ms) | Lulus |
-| `UJI-14` | Batas *batch* 100.000 kar., *rate limit* 429, & paritas | 1 | HTTP 422, HTTP 429, skor identik (230 ms) | Lulus |
-| `UJI-15` | Ketahanan HTTP 503 saat model `.joblib` absen | 1 | HTTP 503 tanpa bocor jalur peladen (20 ms) | Lulus |
+| `UJI-13` | CORS *allowlist* & akses jaringan privat | 1 | Origin sah lolos *preflight*; asing ditolak (40 ms) | Lulus |
+| `UJI-14` | Batas *batch* 100.000 kar., *rate limit* 429, & paritas | 1 | HTTP 422, HTTP 429, skor identik (210 ms) | Lulus |
+| `UJI-15` | Ketahanan HTTP 503 saat model `.joblib` absen | 1 | HTTP 503 tanpa bocor jalur peladen (60 ms) | Lulus |
 | `UJI-16` | Kelengkapan metrik pada `/api/academic-summary` | 1 | HTTP 200 memuat p50 hingga rata-rata (10 ms) | Lulus |
-| `LAT-01` | Latensi inferensi lokal (rata-rata) | 232 | 14,542 ms/pesan | Memenuhi |
-| `LAT-02` | Latensi inferensi lokal (persentil) | 232 | Median 14,303 \| P95 16,971 \| P99 18,680 ms | Memenuhi |
-| `LAT-03` | Latensi REST API `POST /predict` (rata-rata) | 232 | 35,651 ms/pesan | Memenuhi |
-| `LAT-04` | Latensi REST API `POST /predict` (persentil) | 232 | Median 35,518 \| P95 52,524 \| P99 56,838 ms | Memenuhi |
-| `LAT-05` | Latensi massal `POST /predict/batch` (50 pesan) | 50 | 50,295 ms total (1,006 ms/pesan) | Memenuhi |
+| `UJI-17` | *Guardrail* `pajak.go.id` menahan `p>=0,75` | 1 | Status `WASPADA`, alasan tautan resmi (<1 ms) | Lulus |
+| `UJI-18` | Prioritas `.apk` atas domain resmi `pajak.go.id` | 1 | Eskalasi `TINGGI`, `label=1` (<1 ms) | Lulus |
+| `LAT-01` | Latensi inferensi lokal (rata-rata) | 232 | 16,708 ms/pesan | Memenuhi |
+| `LAT-02` | Latensi inferensi lokal (persentil) | 232 | Median 16,357 \| P95 25,058 \| P99 29,044 ms | Memenuhi |
+| `LAT-03` | Latensi REST API `POST /predict` (rata-rata) | 232 | 34,427 ms/pesan | Memenuhi |
+| `LAT-04` | Latensi REST API `POST /predict` (persentil) | 232 | Median 33,444 \| P95 51,360 \| P99 67,172 ms | Memenuhi |
+| `LAT-05` | Latensi massal `POST /predict/batch` (50 pesan) | 50 | 117,553 ms total (2,351 ms/pesan) | Memenuhi |
 
 Sumber: `ml/benchmark_purwarupa.py` dan `05-hasil-evaluasi/csv/tabel_pengujian_purwarupa.csv` (2026).
 
 ![Komparasi Generalisasi Lintas Korpus dan Subset Pajak](../../aset-gambar/Gambar L.4 Komparasi Generalisasi Lintas Korpus dan Subset Pajak.png)
 
-Gambar L.4 Komparasi Generalisasi Lintas Korpus dan *Subset* Pajak.
+Gambar L.6 Komparasi Generalisasi Lintas Korpus dan *Subset* Pajak.
 
 ![Analisis Interpretabilitas Model Berbasis SHAP](../../aset-gambar/Gambar L.5 Analisis Interpretabilitas Model Berbasis SHAP.png)
 
-Gambar L.5 Analisis Interpretabilitas Model Berbasis SHAP.
+Gambar L.7 Analisis Interpretabilitas Model Berbasis SHAP.
 
 ![Ekstensi Chrome pada Simulasi WhatsApp Web](../../aset-gambar/Gambar L.6 Tangkapan Layar Ekstensi Chrome pada Simulasi WhatsApp Web.png)
 
-Gambar L.6 Tangkapan Layar Ekstensi Chrome pada Simulasi *WhatsApp Web*.
+Gambar L.8 Tampilan Halaman Simulasi *WhatsApp Web* dan *Popup* Ekstensi.
 
 Tabel L.12 Komparasi Hasil Penelitian terhadap Studi Terdahulu
 
 | Rujukan Studi | Korpus & Fitur | Hasil Utama | Kebaruan Penelitian Ini |
 | :--- | :--- | :--- | :--- |
 | Rahmi (2016) [6]; Theodorus dkk. (2021) [7] | 1.140 SMS (TF) & 4.125 SMS (*BoW*) | MNB (94,12% & 94,56%); RF (94,62% vs SVM 94,38%) | Menambah korpus pajak seimbang, pelestarian `.apk`/URL, & uji bias |
-| Al Ghofany dkk. (2022) [9]; Astuti dkk. (2024) [10] | 500 SMS Indo & 5.572 SMS UCI (TF-IDF) | SVM *Sigmoid* (99,60%); SVC (97,93%) > RF (97,28%) | Menguji Sastrawi pada korpus pajak disertai kalibrasi Platt + SHAP |
+| Al Ghofany dkk. (2022) [9]; Astuti dkk. (2024) [10] | 500 SMS Indo & 5.574 SMS UCI (4.825 *ham* + 747 *spam*) | SVM *Sigmoid* (99,60%); SVC (97,93%) > RF (97,28%) | Menguji Sastrawi pada korpus pajak disertai kalibrasi Platt + SHAP |
 | Tampinongkol dkk. (2024) [11]; Ningtias dkk. (2026) [13] | 59.899 URL & 5.572 SMS UCI (TF-IDF) | RF (84,95%) > SVM; Linear SVM (98,39%) > RF | Menangani teks rekayasa sosial WA pajak sambil menjaga sinyal `.apk`/URL |
 | Saputra dkk. (2026) [15]; Sembiring dkk. (2026) [16] | 1.320 WA/SMS (`Hashing`) & 2.320 pesan | SVM (95,45%); MNB (97,41%) & SVM (*Rec* 98,59%) | Menghindari *hashing* agar XAI terbaca, menyandikan `.apk`, & ekstensi |
 | Mishra & Yadav (2026) [17]; Suwarno dkk. (2026) [19] | 5.572 SMS (TF-IDF) & 235.370 URL/DOM | `LinearSVC` XAI (98,57%); *LogReg* (99,53%; SUS 81%) | Memadukan XAI, penjaga `pajak.go.id`, web, & ekstensi WA TKT 6 |

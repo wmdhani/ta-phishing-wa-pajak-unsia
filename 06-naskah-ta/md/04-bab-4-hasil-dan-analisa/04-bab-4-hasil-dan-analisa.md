@@ -35,7 +35,7 @@ Tabel 4.1 Hasil Komparasi Kinerja Klasifikasi pada Berbagai Tahap Evaluasi
 
 Sumber: Pengolahan hasil eksperimen `05-hasil-evaluasi/csv/tabel_komparasi_utama.csv` (2026).
 
-Sebaran *Confusion Matrix* pada `n = 232` tersaji di Gambar 4.1, sedangkan Gambar L.2 mencatat *ROC-AUC* 0,9957 terhadap 0,9936 dan *PR-AUC* 0,9943 terhadap 0,9909 [35]. Pergeseran satu sampel `LinearSVC` Platt muncul pada `idx=1082` (`p=0,5506`) akibat perataan lima submodel `CalibratedClassifierCV` (sebelum kalibrasi `LinearSVC` `C=2.0` meraih akurasi 96,12%). Selisih satu pesan resmi itu menegaskan pentingnya kalibrasi peluang serta daftar putih domain.
+Sebaran *Confusion Matrix* pada `n = 232` tersaji di Gambar 4.1, sedangkan Gambar L.4 mencatat *ROC-AUC* 0,9957 terhadap 0,9936 [35] serta *PR-AUC* 0,9943 terhadap 0,9909 [36]. Pergeseran satu sampel `LinearSVC` Platt muncul pada `idx=1082` (`p=0,5506`) akibat perataan lima submodel `CalibratedClassifierCV` (sebelum kalibrasi `LinearSVC` `C=2.0` meraih akurasi 96,12%). Selisih satu pesan resmi itu menegaskan pentingnya kalibrasi peluang serta daftar putih domain.
 
 ![Perbandingan Confusion Matrix Uji Holdout](../../aset-gambar/Gambar 4.1 Perbandingan Confusion Matrix Uji Holdout.png)
 
@@ -55,21 +55,21 @@ Untuk memvalidasi praproses Tujuan 1 dalam menjawab Rumusan Masalah 1, enam sken
 
 Pengujian Tahap 4A menjawab Rumusan Masalah 2 mengenai *keyword bias* pada 45 pesan pajak *holdout* (21 aman: 19 siaran DJP dan 2 normal; serta 24 *phishing*). Ketika `LinearSVC` Platt hanya dilatih 712 SMS umum, akurasinya anjlok ke 42,22% (*F1* 40,91%; *ROC-AUC* 0,3571). Sebanyak 11 pesan aman terblokir (`FP=11`; spesifisitas 47,62%) dan 15 penipuan lolos (`FN=15`), sementara *Random Forest* merosot ke 33,33% (`FP=11`, `FN=19`). Hasil itu menunjukkan bagaimana penyaring konvensional salah memblokir istilah *pajak* dan *npwp* di lapangan.
 
-Masuknya korpus seimbang mengangkat kedua model ke akurasi 95,56% dan *F1* 95,83% (`FP=1`, `FN=1`; 20/21 pesan aman lolos) [2], [5]. Pada 10-*Fold* CV 260 baris pajak, `LinearSVC` meraih *F1* 98,17% (*Recall* 100,00%) di atas *Random Forest* (93,57%). Pada *zero-shot* Tahap 4B (1.360 pesan Theodorus dkk. [7] dan Saragih [36]), `LinearSVC` menjaga *Recall* 80,28% (*F1* 54,27%) versus 60,00% (45,76%), meski presisi 40,99% (`FP=416`) akibat pergeseran gaya 2016 ke 2021–2024 dan rasio 90:4.
+Masuknya korpus seimbang mengangkat kedua model ke akurasi 95,56% dan *F1* 95,83% (`FP=1`, `FN=1`; 20/21 pesan aman lolos) [2], [5]. Pada 10-*Fold* CV 260 baris pajak, `LinearSVC` meraih *F1* 98,17% (*Recall* 100,00%) di atas *Random Forest* (93,57%). Pada *zero-shot* Tahap 4B (1.360 pesan Theodorus dkk. [7] dan Saragih [37]), `LinearSVC` menjaga *Recall* 80,28% (*F1* 54,27%) versus 60,00% (45,76%), meski presisi 40,99% (`FP=416`) akibat pergeseran gaya 2016 ke 2021–2024 dan rasio 90:4.
 
-Setelah korpus diperluas ke 2.519 baris pada Tahap 4C (Gambar L.4), akurasi *holdout* (`n = 504`) `LinearSVC` pulih ke 96,03% berbanding 92,46% pada *Random Forest*, sedangkan 10-*Fold* CV mencatat 91,81% melawan 91,11%. Pemulihan tersebut membuktikan kurasi korpus berkala mampu menjaga daya tangkal model lintas periode.
+Setelah korpus diperluas ke 2.519 baris pada Tahap 4C (Gambar L.6), akurasi *holdout* (`n = 504`) `LinearSVC` pulih ke 96,03% berbanding 92,46% pada *Random Forest*, sedangkan 10-*Fold* CV mencatat 91,81% melawan 91,11%. Pemulihan tersebut membuktikan kurasi korpus berkala mampu menjaga daya tangkal model lintas periode.
 
 ## 4.4 Analisis Interpretabilitas Fitur dan Kesalahan Prediksi
 
-Transparansi model dikaji lewat koefisien `LinearSVC` (Gambar L.3, Tabel L.9) dan SHAP di Gambar L.5 guna menopang alasan awam Rumusan Masalah 1 dan 3 [17], [18]. Token pemicu terkuat meliputi `no` (+2,2405), `sms` (+1,6940), `rekening` (+1,5083), `info` (+1,4054), `segera` (+1,3778), `pin` (+1,3729), `token_apk` (+1,3582), dan `token_url` (+1,3550). Penahan negatif mencakup `resmi` (-1,0706; *mean* `|SHAP|` 0,0341), `laman`, `kp2kp`, serta `pratama`, sementara `nama1` (-1,2720) dan `2016` (-0,6664) [6] disaring.
+Transparansi model dikaji lewat koefisien `LinearSVC` (Gambar L.5, Tabel L.9) dan SHAP di Gambar L.7 guna menopang alasan awam Rumusan Masalah 1 dan 3 [17], [18]. Token pemicu terkuat meliputi `no` (+2,2405), `sms` (+1,6940), `rekening` (+1,5083), `info` (+1,4054), `segera` (+1,3778), `pin` (+1,3729), `token_apk` (+1,3582), dan `token_url` (+1,3550). Sementara itu, penahan negatif mencakup `resmi` (-1,0706; *mean* `|SHAP|` 0,0341), `laman`, `kp2kp`, serta `pratama`. Artefak anonimisasi `nama1` (-1,2720) dan tahun `2016` (-0,6664) asal korpus [6] tetap muncul pada bobot fitur sehingga direkomendasikan untuk dinormalisasi pada penelitian lanjutan.
 
 Penelusuran 13 galat pada Tabel L.10 (`LinearSVC` 10, *Random Forest* 8, irisan 5) memperlihatkan dampak arsitektur hibrida terhadap kasus nyata. Pada pemutakhiran NIK `idx=1003` (`form-wajibpajak-djp.com`), `LinearSVC` memberi `p=0,787`, sedangkan *Random Forest* meloloskannya (`p=0,340`). Sebaliknya, pada surat halus `idx=960` (`MPajak_Aktivasi_KSWP.apk`), `LinearSVC` tertahan (`p=0,424`), lalu aturan `has_apk` di `app/backend/inference.py` menaikkannya ke `TINGGI`.
 
-Pada imbauan resmi `idx=1082` (`www.pajak.go.id`), kedua model murni terseret `token_url` dan `login` (`p=0,551` vs `0,600`). Pada evaluasi *out-of-sample*, `is_official_djp_domain` melindunginya di status `WASPADA` (bukan `BAHAYA`), sedangkan pengujian bundel 1.159 baris tidak diklaim karena *in-sample*. Dua penipuan transfer akrab (`idx=314` `p=0,033`; `idx=102` `p=0,392`) luput akibat bobot `mandiri` (-0,7612).
+Pada imbauan resmi `idx=1082` (`www.pajak.go.id`), kedua model murni terseret `token_url` dan `login` (`p=0,551` vs `0,600`). Namun, *guardrail* `is_official_djp_domain` pada `app/backend/inference.py` menahan pesan berdomain resmi `pajak.go.id` tanpa `.apk` maupun tautan asing di status `WASPADA` (bukan `BAHAYA`) bahkan ketika probabilitas mencapai `0,75` atau lebih, sekaligus menampilkan alasan `Tautan resmi`. Dua penipuan transfer akrab (`idx=314` `p=0,033`; `idx=102` `p=0,392`) luput akibat bobot `mandiri` (-0,7612).
 
 ## 4.5 Hasil Pengujian Purwarupa Web, Ekstensi WhatsApp Web, dan Kondisi Nyata
 
-Pengujian Pytest 9.2.0 dan `ml/benchmark_purwarupa.py` meluluskan 29 fungsi uji (`UJI-01` hingga `UJI-16`) dalam 7,88 detik pada Tabel L.11. Muat bundel `.joblib` memakan 129,578 ms, rerata `predict_message` (`n = 232`) 14,542 ms (*P95* 16,971 ms), `POST /predict` `TestClient` 35,651 ms (*P95* 52,524 ms; maks. 62,120 ms), serta *batch* 50 pesan 50,295 ms sehingga verifikasi berjalan instan.
+Pengujian Pytest 9.2.0 dan `ml/benchmark_purwarupa.py` meluluskan 31 fungsi uji (`UJI-01` hingga `UJI-18`) dalam 7,26 detik pada Tabel L.11. Muat bundel `.joblib` memakan 186,939 ms, sedangkan rerata `predict_message` (`n = 232`) mencapai 16,708 ms (*P95* 25,058 ms). Selanjutnya, `POST /predict` `TestClient` mencatat 34,427 ms (*P95* 51,360 ms; maks. 74,558 ms) serta *batch* 50 pesan 117,553 ms (2,351 ms/pesan) sehingga verifikasi berjalan cepat di bawah target 100 ms.
 
 Antarmuka web *Cek Pesan Pajak* pada Gambar 4.3 menjawab Rumusan Masalah 1 dan 3. Web memuat tiga tab (**Cek Pesan**, **Web Resmi & Ciri Scam**, **Darurat .apk**), kartu vonis, sorotan `.apk`/tautan, **Alasan Deteksi**, serta **Langkah Aman** tanpa basis data. Pada uji, `Pembaruan_Coretax_DJP.apk` memicu `BAHAYA / SCAM` (`Scam 92%`), sedangkan `djponline.pajak.go.id` (`0,1023`) dan `17.00` aman.
 
@@ -77,29 +77,29 @@ Antarmuka web *Cek Pesan Pajak* pada Gambar 4.3 menjawab Rumusan Masalah 1 dan 3
 
 Gambar 4.3 Tangkapan Layar Antarmuka Web *Cek Pesan Pajak* dan Respons API.
 
-Untuk menuntaskan hambatan salin-tempel pada Rumusan Masalah 3, ekstensi *Chrome Manifest V3* menyematkan tombol **Cek Pesan Pajak** dan lencana risiko langsung di *WhatsApp Web*. Pengujian `/simulasi-wa` dan `popup.html` (Gambar L.6) menandai `Pembaruan_Coretax_DJP.apk` (`Scam 84%`) sebelum warga mengeklik tautan. Sintesis kondisi nyata TKT 7 [25] dan sepuluh studi [6], [7], [9], [10], [11], [13], [15], [16], [17], [19] tersaji di Tabel 4.2 serta L.12.
+Untuk menuntaskan hambatan salin-tempel pada Rumusan Masalah 3, ekstensi *Chrome Manifest V3* menyematkan tombol **Cek Pesan Pajak** dan lencana risiko langsung di *WhatsApp Web*. Pada halaman simulasi `/simulasi-wa` (Gambar L.8), lencana gelembung menandai `Pembaruan_Coretax_DJP.apk` (`Scam 92%` pada uji model), sedangkan panel `popup.html` menandai tautan tiruan `https://djp-coretax-verifikasi.xyz/login` (`Scam 84%`). Sintesis kondisi nyata TKT 7 [25] dan sepuluh studi [6], [7], [9], [10], [11], [13], [15], [16], [17], [19] tersaji di Tabel 4.2 serta L.12.
 
 Tabel 4.2 Perbandingan Hasil Pengujian Penelitian terhadap Kondisi Nyata Operasional
 
-| Aspek Perbandingan | Hasil Pengujian Penelitian | Kondisi Nyata & Implikasi |
+| Aspek | Hasil Pengujian | Kondisi Nyata & Implikasi |
 | :--- | :--- | :--- |
-| Model & Kalibrasi | `LinearSVC` CV 97,16%, 110,89× cepat, *Brier* 0,02542, ragu 9,48%. | Zona ragu memicu *alert fatigue*; latih cepat bantu pembaruan *Coretax*. |
-| Korpus & *Domain Shift* | Kontrol 42,22%, seimbang 95,56%; diperluas pulih ke 96,03%. | Penyaring umum blokir siaran DJP; butuh kurasi aduan berkala. |
-| Kasus Nyata & Hibrida | SVM tangkap `0,787`, `.apk` ditangkal aturan, `pajak.go.id` dijaga. | Surat halus, transfer akrab, foto, dan suara butuh analisis nonteks. |
-| Infrastruktur & TKT 6 | 29 Pytest lulus, *P95* 52,52 ms, ekstensi teruji di `/simulasi-wa`. | Di `web.whatsapp.com` terpengaruh TLS, perubahan DOM, serta UAT. |
+| Model & Kalibrasi | CV 97,16%, 110,89× cepat, *Brier* 0,02542, ragu 9,48%. | Zona ragu picu *alert fatigue*; latih cepat bantu pembaruan *Coretax*. |
+| Korpus & *Shift* | Kontrol 42,22% ke 95,56%; diperluas 96,03%. | Penyaring umum blokir siaran DJP; perlu kurasi aduan berkala. |
+| Kasus & Hibrida | SVM `0,787`, `.apk` ditangkal, `pajak.go.id` dijaga. | Surat halus, transfer, foto, dan suara butuh analisis nonteks. |
+| Infrastruktur | 31 Pytest lulus, *P95* 51,36 ms, `/simulasi-wa`. | `web.whatsapp.com` dipengaruhi TLS, DOM, serta UAT. |
 
 Sumber: Sintesis Evaluasi Eksperimen dan Pengujian Purwarupa (2026).
 
 ## 4.6 Sintesis Penyelesaian Rumusan Masalah dan Pencapaian Tujuan Penelitian
 
-Implementasi Bab III dan hasil pengujian Subbab 4.1 hingga 4.5 membuktikan ketiga Rumusan Masalah (Subbab 1.2) terjawab tuntas melalui ketiga Tujuan Penelitian (Subbab 1.4). Kinerja `LinearSVC` terkalibrasi menyatu dengan aturan keamanan, web *Cek Pesan Pajak*, dan ekstensi *WhatsApp Web* sebagaimana tersaji pada Tabel 4.3 berikut.
+Bab III dan Subbab 4.1–4.5 menjawab ketiga Rumusan Masalah (1.2) melalui Tujuan Penelitian (1.4), diringkas pada Tabel 4.3.
 
 Tabel 4.3 Matriks Penyelesaian Rumusan Masalah melalui Tujuan, Implementasi, dan Hasil Penelitian
 
-| Rumusan Masalah & Tujuan | Implementasi (Bab III) | Hasil Pengujian (Bab IV) | Dampak Penyelesaian Masalah |
+| RM & Tujuan | Implementasi (Bab III) | Hasil Pengujian (Bab IV) | Dampak |
 | :--- | :--- | :--- | :--- |
-| **RM 1 & Tujuan 1:** Surat tiruan, `.apk`, dan tautan palsu sulit dikenali. | 260 teks pajak + 904 SMS; `token_apk`/`token_url`; Sastrawi; TF-IDF 3.000; XAI; `.apk`. | *F1* CV 97,16% (vs 95,81% tanpa token, 95,94% *unigram*); `idx=960` (`0,424`) naik `TINGGI`. | Pola penipuan tampil sebagai sorotan visual dan alasan awam, bukan tebakan manual. |
-| **RM 2 & Tujuan 2:** *Keyword bias* serta belum ada tolok ukur terkalibrasi. | Korpus seimbang; 10-*Fold* CV 36 kandidat; *Platt scaling*; uji 4A, 4B, 4C. | Pajak naik 42,22% ke 95,56% (`20/21` aman); CV 98,17%; *Brier* `0,02542`; 110,89× cepat; `idx=1003` (`0,787`); 2.519 baris 96,03%. | Siaran resmi DJP aman, *alert fatigue* turun, dan model mudah diperbarui cepat. |
-| **RM 3 & Tujuan 3:** Absennya verifikasi instan di *WhatsApp Web* berpenjelasan awam. | `LinearSVC` Platt, `.apk`, dan `pajak.go.id` di FastAPI, web 3 tab, dan ekstensi. | 29 Pytest lulus (7,88 detik); API 35,651 ms (*P95* 52,524 ms); web (`92%`) & ekstensi (`84%`) tandai `.apk`, `idx=1082` `WASPADA`. | Warga cek pesan seketika via web atau obrolan tanpa salin manual (TKT 6). |
+| **RM 1 & T1:** Surat, `.apk`, tautan palsu sulit dikenali. | 260 pajak + 904 SMS; token; Sastrawi; TF-IDF 3.000; XAI; `.apk`. | CV 97,16% (vs 95,81%, 95,94%); `idx=960` (`0,424`) naik `TINGGI`. | Pola penipuan tampil sebagai sorotan dan alasan awam. |
+| **RM 2 & T2:** *Keyword bias* & tolok ukur kalibrasi. | Korpus seimbang; 10-*Fold* CV 36 kandidat; *Platt*; 4A–4C. | Pajak 42,22% ke 95,56% (`20/21`); CV 98,17%; *Brier* `0,02542`; 110,89×; 96,03%. | Siaran DJP aman, *alert fatigue* turun, pembaruan cepat. |
+| **RM 3 & T3:** Tanpa verifikasi instan di *WhatsApp Web*. | `LinearSVC` Platt, `.apk`, `pajak.go.id`, web 3 tab, ekstensi. | 31 Pytest (7,26 dtk); API 34,427 ms (*P95* 51,360 ms); web `92%`, popup `84%`, `idx=1082` `WASPADA`. | Cek pesan instan tanpa salin manual (TKT 6). |
 
 Sumber: Sintesis Ketercapaian Rumusan Masalah, Tujuan, dan Hasil Penelitian (2026).
