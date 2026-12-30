@@ -66,7 +66,7 @@ Telah berhasil dipertahankan di hadapan Dewan Penguji dan diterima sebagai bagia
 
 # ABSTRAK
 
-Pelaku *phishing* di WhatsApp yang mengaku sebagai Direktorat Jenderal Pajak kerap mengirim berkas `.apk` berbahaya atau tautan *Coretax* palsu. Penelitian ini membandingkan *Support Vector Machine* (`LinearSVC`) dan *Random Forest* memakai pembobotan *Term Frequency-Inverse Document Frequency* (TF-IDF), lalu menanamkan model terbaik ke purwarupa web *Cek Pesan Pajak* serta ekstensi *WhatsApp Web*. *Dataset* induk kurasi berjumlah 1.164 teks (904 pesan singkat umum publik dan 260 pesan pajak berimbang), menghasilkan 1.159 teks unik pascapembersihan kata umum, *stemming* Sastrawi, serta deduplikasi. Pada validasi silang sepuluh lipatan dengan TF-IDF *unigram*-*bigram*, `LinearSVC` meraih *F1-Score* 97,16% (*Accuracy* 97,74%) mengungguli *Random Forest* 94,07% (*Accuracy* 95,25%), serta mencapai *F1-Score* 98,17% pada korpus pajak 260 baris. Uji kontrol membuktikan pelatihan pesan umum saja hanya meraih akurasi 42,22% pada *subset* pajak, sedangkan korpus berimbang mengangkatnya ke 95,56%. Setelah kalibrasi *Platt scaling*, akurasi *holdout* `LinearSVC` (95,69%) berbeda tidak bermakna terhadap *Random Forest* (96,55%; McNemar p = 0,7266), tetapi jauh lebih terkalibrasi (*Brier Score* 0,02542 berbanding 0,04214; luas kurva karakteristik operasi penerima 0,9957) dan unggul pada korpus diperluas 2.519 baris (96,03% berbanding 92,46%). Integrasi model bersama penjaga `.apk` dan `pajak.go.id` ke FastAPI serta ekstensi memfasilitasi verifikasi instan dalam uji simulasi lokal.
+Pelaku *phishing* di WhatsApp yang mengaku sebagai Direktorat Jenderal Pajak kerap mengirim berkas `.apk` berbahaya atau tautan *Coretax* palsu. Penelitian ini membandingkan *Support Vector Machine* (`LinearSVC`) dan *Random Forest* memakai pembobotan *Term Frequency-Inverse Document Frequency* (TF-IDF), lalu menanamkan model terbaik ke prototipe web *Cek Pesan Pajak* serta ekstensi *WhatsApp Web*. *Dataset* induk kurasi berjumlah 1.164 teks (904 pesan singkat umum publik dan 260 pesan pajak berimbang), menghasilkan 1.159 teks unik setelah *stopword removal*, *stemming* Sastrawi, serta deduplikasi. Pada *10-fold cross-validation* dengan TF-IDF *unigram*-*bigram*, `LinearSVC` meraih *F1-Score* 97,16% (*Accuracy* 97,74%) mengungguli *Random Forest* 94,07% (*Accuracy* 95,25%), serta mencapai *F1-Score* 98,17% pada korpus pajak 260 baris. Uji kontrol membuktikan pelatihan pesan umum saja hanya meraih akurasi 42,22% pada *subset* pajak, sedangkan korpus berimbang mengangkatnya ke 95,56%. Setelah kalibrasi *Platt scaling*, akurasi *holdout* `LinearSVC` (95,69%) berbeda tidak bermakna terhadap *Random Forest* (96,55%; McNemar p = 0,7266), tetapi jauh lebih terkalibrasi (*Brier Score* 0,02542 berbanding 0,04214; *ROC-AUC* 0,9957) dan unggul pada korpus diperluas 2.519 baris (96,03% berbanding 92,46%). Integrasi model bersama *guardrail* `.apk` dan `pajak.go.id` ke FastAPI serta ekstensi memfasilitasi verifikasi instan dalam uji simulasi lokal.
 
 Kata Kunci: Deteksi Phishing, Otoritas Perpajakan, Random Forest, Support Vector Machine, TF-IDF.
 
@@ -82,7 +82,7 @@ Keywords: Phishing Detection, Random Forest, Support Vector Machine, Tax Authori
 
 Puji syukur penulis panjatkan ke hadirat Tuhan Yang Maha Esa. Atas rahmat-Nya, penulis dapat menyelesaikan Tugas Akhir berjudul *"Komparasi Algoritma Support Vector Machine dan Random Forest dalam Deteksi Pesan Phishing WhatsApp Mengatasnamakan Otoritas Perpajakan"*. Tugas Akhir skema *Prototype* ini disusun sebagai syarat memperoleh gelar Sarjana Komputer pada Program Studi PJJ Sistem Informasi Universitas Siber Asia.
 
-Topik ini dipilih karena penipuan lewat WhatsApp yang mencatut otoritas perpajakan makin sering terjadi dan merugikan masyarakat. Penyusunan laporan serta perancangan purwarupa ini tidak mungkin terlaksana tanpa bimbingan, dukungan, dan bantuan banyak pihak sejak masa perkuliahan berlangsung. Oleh karena itu, penulis menyampaikan ucapan terima kasih yang tulus kepada:
+Topik ini dipilih karena penipuan lewat WhatsApp yang mencatut otoritas perpajakan makin sering terjadi dan merugikan masyarakat. Penyusunan laporan serta perancangan prototipe ini tidak mungkin terlaksana tanpa bimbingan, dukungan, dan bantuan banyak pihak sejak masa perkuliahan berlangsung. Oleh karena itu, penulis menyampaikan ucapan terima kasih yang tulus kepada:
 
 1. Bapak Jang Youn Cho, Ph.D., CPA, selaku Rektor Universitas Siber Asia. Beliau memimpin penyelenggaraan pendidikan tinggi daring sehingga proses studi penulis berjalan baik.
 
@@ -96,7 +96,7 @@ Topik ini dipilih karena penipuan lewat WhatsApp yang mencatut otoritas perpajak
 
 6. Orang tua dan keluarga penulis yang selalu mendoakan penulis. Dukungan moral serta materi dari keluarga menjadi kekuatan utama selama masa studi.
 
-7. Rekan-rekan mahasiswa Program Studi PJJ Sistem Informasi serta seluruh pihak yang membantu penulis. Diskusi selama penyusunan karya ilmiah ini amat menolong penyelesaian purwarupa sistem.
+7. Rekan-rekan mahasiswa Program Studi PJJ Sistem Informasi serta seluruh pihak yang membantu penulis. Diskusi selama penyusunan karya ilmiah ini amat menolong penyelesaian prototipe sistem.
 
 Penulis menyadari laporan Tugas Akhir ini masih memiliki sejumlah keterbatasan yang perlu disempurnakan di masa mendatang. Oleh sebab itu, kritik dan saran yang membangun sangat penulis harapkan demi perbaikan sistem deteksi ini bagi masyarakat. Akhir kata, semoga Tuhan Yang Maha Esa membalas kebaikan seluruh pihak yang membantu dan karya ilmiah ini membawa manfaat.
 
@@ -131,8 +131,8 @@ Penulis menyadari laporan Tugas Akhir ini masih memiliki sejumlah keterbatasan y
 | 2.2.1 Algoritma *Support Vector Machine*, *LinearSVC*, dan Kalibrasi Platt | 8 |
 | 2.2.2 Algoritma *Random Forest* | 9 |
 | 2.2.3 Praproses Teks Bahasa Indonesia dan Pembobotan Fitur TF-IDF | 9 |
-| 2.2.4 Validasi Silang Terstratifikasi, Metrik Evaluasi, dan Kalibrasi Probabilitas | 10 |
-| 2.2.5 Indikator Kelayakan Purwarupa dan Kesiapterapan Teknologi (TKT Level 6) | 11 |
+| 2.2.4 *Stratified Cross-Validation*, Metrik Evaluasi, dan Kalibrasi Probabilitas | 10 |
+| 2.2.5 Indikator Kelayakan Prototipe dan Kesiapan Teknologi (TKT Level 6) | 11 |
 | 2.3 Prosedur Operasional dan Bagan Alir Penelitian | 11 |
 | 2.4 Waktu dan Lokasi Penelitian | 13 |
 | 2.5 Alat dan Bahan Penelitian | 13 |
@@ -141,15 +141,15 @@ Penulis menyadari laporan Tugas Akhir ini masih memiliki sejumlah keterbatasan y
 | Bab III Implementasi Metode Usulan | 15 |
 | 3.1 Arsitektur Implementasi Metode Usulan | 15 |
 | 3.2 Implementasi Kurasi Korpus dan Praproses Teks | 16 |
-| 3.3 Implementasi Pelatihan Model, Penyetelan Hiperparameter, dan Kalibrasi | 17 |
-| 3.4 Implementasi Purwarupa Sistem Terpadu Tingkat Kesiapan Teknologi 6 | 19 |
+| 3.3 Implementasi Pelatihan Model, *Hyperparameter Tuning*, dan Kalibrasi | 17 |
+| 3.4 Implementasi Prototipe Sistem Terpadu Tingkat Kesiapan Teknologi 6 | 19 |
 | 3.5 Skenario Pengujian Sistem dan Kesiapan Evaluasi | 21 |
 | Bab IV Hasil dan Analisa | 22 |
-| 4.1 Hasil Eksperimen Komparasi Klasifikasi dan Penyetelan Hiperparameter | 22 |
-| 4.2 Analisis Kalibrasi Probabilitas dan Studi Ablatif Fitur | 24 |
+| 4.1 Hasil Eksperimen Komparasi Klasifikasi dan *Hyperparameter Tuning* | 22 |
+| 4.2 Analisis Kalibrasi Probabilitas dan *Ablation Study* Fitur | 24 |
 | 4.3 Analisis Ketahanan Bias Kata Kunci Pajak dan Generalisasi Lintas Korpus | 25 |
 | 4.4 Analisis Interpretabilitas Fitur dan Kesalahan Prediksi | 25 |
-| 4.5 Hasil Pengujian Purwarupa Web, Ekstensi *WhatsApp Web*, dan Kondisi Nyata | 26 |
+| 4.5 Hasil Pengujian Prototipe Web, Ekstensi *WhatsApp Web*, dan Kondisi Nyata | 26 |
 | 4.6 Sintesis Penyelesaian Rumusan Masalah dan Pencapaian Tujuan Penelitian | 28 |
 | Bab V Kesimpulan | 29 |
 | 5.1 Kesimpulan | 29 |
@@ -159,7 +159,7 @@ Penulis menyadari laporan Tugas Akhir ini masih memiliki sejumlah keterbatasan y
 | Lampiran 1. Matriks Penelitian Terdahulu | 36 |
 | Lampiran 2. Jadwal, Alat, Bahan, dan Definisi Operasional | 37 |
 | Lampiran 3. Pemetaan Modul Kode, Kontrak API, Matriks Skenario Uji, dan Rancangan Antarmuka | 39 |
-| Lampiran 4. Evaluasi ROC-PR, Studi Ablatif, Bobot Fitur, Analisis Kesalahan, dan Hasil Uji Purwarupa | 44 |
+| Lampiran 4. Evaluasi ROC-PR, *Ablation Study*, Bobot Fitur, Analisis Kesalahan, dan Hasil Uji Prototipe | 44 |
 | Lampiran 5. Daftar Riwayat Hidup Penulis | 50 |
 
 ---
@@ -190,7 +190,7 @@ Penulis menyadari laporan Tugas Akhir ini masih memiliki sejumlah keterbatasan y
 | Nomor Tabel | Judul Tabel | Halaman |
 | :--- | :--- | :---: |
 | Tabel 1.1 | Komposisi Korpus *Dataset* Penelitian | 5 |
-| Tabel 3.1 | Konfigurasi Ruang Pencarian Hiperparameter pada Penyetelan 10-Fold CV | 18 |
+| Tabel 3.1 | Konfigurasi Ruang Pencarian Hiperparameter pada *Tuning* 10-Fold CV | 18 |
 | Tabel 4.1 | Hasil Komparasi Kinerja Klasifikasi pada Berbagai Tahap Evaluasi | 23 |
 | Tabel 4.2 | Perbandingan Hasil Pengujian Penelitian terhadap Kondisi Nyata Operasional | 28 |
 | Tabel 4.3 | Matriks Penyelesaian Rumusan Masalah melalui Tujuan, Implementasi, dan Hasil Penelitian | 28 |
@@ -199,12 +199,12 @@ Penulis menyadari laporan Tugas Akhir ini masih memiliki sejumlah keterbatasan y
 | Tabel L.3 | Spesifikasi Alat dan Bahan Penelitian | 37 |
 | Tabel L.4 | Definisi Operasional Variabel dan Parameter Penelitian | 38 |
 | Tabel L.5 | Pemetaan Modul Kode Sumber terhadap Tahapan Metodologi Penelitian | 39 |
-| Tabel L.6 | Spesifikasi Titik Akhir Layanan Web dan REST API FastAPI | 40 |
-| Tabel L.7 | Matriks Skenario Pengujian Otomatis Purwarupa dan Integritas Sistem | 40 |
-| Tabel L.8 | Hasil Studi Ablatif Praproses dan Representasi Fitur TF-IDF | 44 |
+| Tabel L.6 | Spesifikasi *Endpoint* Layanan Web dan REST API FastAPI | 40 |
+| Tabel L.7 | Matriks Skenario Pengujian Otomatis Prototipe dan Integritas Sistem | 40 |
+| Tabel L.8 | Hasil *Ablation Study* Praproses dan Representasi Fitur TF-IDF | 44 |
 | Tabel L.9 | Perbandingan Fitur Teratas `LinearSVC` dan *Random Forest* | 45 |
 | Tabel L.10 | Ringkasan Analisis Kesalahan Prediksi pada Himpunan Uji *Holdout* | 46 |
-| Tabel L.11 | Hasil Pengujian Fungsional Otomatis dan Latensi Inferensi Purwarupa | 46 |
+| Tabel L.11 | Hasil Pengujian Fungsional Otomatis dan Latensi Inferensi Prototipe | 46 |
 | Tabel L.12 | Komparasi Hasil Penelitian terhadap Studi Terdahulu | 49 |
 
 ---
