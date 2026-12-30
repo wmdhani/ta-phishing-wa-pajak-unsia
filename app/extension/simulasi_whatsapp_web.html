@@ -343,7 +343,7 @@
         <div class="wa-head">WhatsApp Web (Simulasi)</div>
         <div class="chat-item active">
           <div class="chat-name">Uji 3 Skenario Pesan Pajak</div>
-          <div class="chat-sub">Lencana bahasa awam pada gelembung pesan</div>
+          <div class="chat-sub">Badge risiko bahasa awam pada pesan chat</div>
         </div>
         <div class="chat-item">
           <div class="chat-name">Kring Pajak 1500200</div>
@@ -425,9 +425,9 @@
     </div>
     <div class="ext-note">
       <strong>Alur Manifest V3:</strong><br/>
-      1. <code>content.js</code> memindai gelembung pesan (<code>&ge;8</code> karakter, lampiran <code>.apk</code>, atau tautan) lalu meneruskan teks via <code>background.js</code>.<br/>
+      1. <code>content.js</code> memindai pesan chat (<code>&ge;8</code> karakter, lampiran <code>.apk</code>, atau tautan) lalu meneruskan teks via <code>background.js</code>.<br/>
       2. <em>Service worker</em> mengirim permintaan ke <code>POST /predict</code>.<br/>
-      3. Merender lencana bahasa awam tanpa salah menandai angka jam <code>17.00</code> sebagai domain.
+      3. Merender badge risiko bahasa awam tanpa salah menandai angka jam <code>17.00</code> sebagai domain.
     </div>
     <a class="back-link" href="/">Kembali ke aplikasi utama Cek Pesan Pajak</a>
   </aside>

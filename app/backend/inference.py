@@ -612,6 +612,7 @@ def _assemble_prediction(
     elif has_official_only and svm_prob >= 0.50:
         # Guardrail domain resmi DJP menahan pesan pajak.go.id tanpa .apk/domain asing di WASPADA.
         risk_level = "SEDANG"
+        label = 0
     elif svm_prob >= 0.75:
         risk_level = "TINGGI"
     elif svm_prob >= 0.50 or heuristics["suspicious_domains"]:

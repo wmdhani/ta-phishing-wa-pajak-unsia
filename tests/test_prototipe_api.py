@@ -395,6 +395,9 @@ def test_official_djp_domain_guardrail_caps_high_probability() -> None:
     )
     assert res["risk_level"] == "SEDANG"
     assert res["risk_badge"] == "WASPADA"
+    assert res["label"] == 0
+    assert res["label_text"] == "Perlu Verifikasi / Waspada"
+    assert "Jangan klik link" not in res["recommendation"]
     assert "www.pajak.go.id" in res["official_domains"]
     assert any("Tautan resmi" in r["title"] for r in res["plain_reasons"])
 

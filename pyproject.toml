@@ -30,3 +30,7 @@ dev = [
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+filterwarnings = [
+    "ignore:'count' is passed as positional argument:DeprecationWarning:Sastrawi\\..*",
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated:Warning",
+]
