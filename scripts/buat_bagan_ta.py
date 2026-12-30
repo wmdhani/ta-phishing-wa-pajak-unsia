@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 import tempfile
@@ -54,266 +55,266 @@ SVG_SHELL = """<!DOCTYPE html>
 
 def _diagram_1_1_body() -> str:
     # 3x2 zig-zag grid: 1 -> 2 -> 3 -> down to 4 -> 5 -> 6
-    # viewBox 800 x 336, all coords on 4px grid
+    # viewBox 800 x 344, all coords on 4px grid
     return """  <!-- Baris atas konektor: 1->2, 2->3, 3->4 -->
   <line x1="248" y1="80" x2="276" y2="80" stroke="#475569" stroke-width="2" marker-end="url(#arrow)" />
   <line x1="516" y1="80" x2="544" y2="80" stroke="#475569" stroke-width="2" marker-end="url(#arrow)" />
-  <line x1="664" y1="144" x2="664" y2="188" stroke="#475569" stroke-width="2" marker-end="url(#arrow)" />
+  <line x1="664" y1="148" x2="664" y2="192" stroke="#475569" stroke-width="2" marker-end="url(#arrow)" />
   <!-- Baris bawah konektor: 4->5, 5->6 -->
-  <line x1="544" y1="256" x2="516" y2="256" stroke="#475569" stroke-width="2" marker-end="url(#arrow)" />
-  <line x1="276" y1="256" x2="248" y2="256" stroke="#c2410c" stroke-width="2.2" marker-end="url(#arrow-accent)" />
+  <line x1="544" y1="264" x2="516" y2="264" stroke="#475569" stroke-width="2" marker-end="url(#arrow)" />
+  <line x1="276" y1="264" x2="248" y2="264" stroke="#c2410c" stroke-width="2.2" marker-end="url(#arrow-accent)" />
 
   <!-- Kotak 1 -->
-  <rect x="16" y="16" width="232" height="128" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
-  <rect x="16" y="16" width="232" height="32" rx="8" fill="#0f3d75" />
-  <rect x="16" y="40" width="232" height="8" fill="#0f3d75" />
-  <text x="132" y="37" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">1. Kurasi Korpus Publik</text>
-  <text x="132" y="76" text-anchor="middle" fill="#1e293b" font-size="12.5">904 SMS Umum &amp; 260 Pajak</text>
-  <text x="132" y="96" text-anchor="middle" fill="#475569" font-size="12">(65 dari 68 arsip 2021–2026)</text>
-  <text x="132" y="118" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="600">Total Induk: 1.164 baris</text>
+  <rect x="16" y="16" width="232" height="132" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
+  <rect x="16" y="16" width="232" height="36" rx="8" fill="#0f3d75" />
+  <rect x="16" y="44" width="232" height="8" fill="#0f3d75" />
+  <text x="132" y="40" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">1. Kurasi Korpus Publik</text>
+  <text x="132" y="80" text-anchor="middle" fill="#1e293b" font-size="13">904 SMS Umum &amp; 260 Pajak</text>
+  <text x="132" y="102" text-anchor="middle" fill="#475569" font-size="12.2">(65 dari 68 arsip 2021–2026)</text>
+  <text x="132" y="126" text-anchor="middle" fill="#1d4ed8" font-size="12.5" font-weight="600">Total Induk: 1.164 baris</text>
 
   <!-- Kotak 2 -->
-  <rect x="280" y="16" width="236" height="128" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
-  <rect x="280" y="16" width="236" height="32" rx="8" fill="#0f3d75" />
-  <rect x="280" y="40" width="236" height="8" fill="#0f3d75" />
-  <text x="398" y="37" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">2. Praproses Teks</text>
-  <text x="398" y="76" text-anchor="middle" fill="#1e293b" font-size="12.5">Case folding &amp; token entitas</text>
-  <text x="398" y="96" text-anchor="middle" fill="#475569" font-size="12">(token_apk &amp; token_url)</text>
-  <text x="398" y="118" text-anchor="middle" fill="#475569" font-size="12">Stopword &amp; Stemming Sastrawi</text>
+  <rect x="280" y="16" width="236" height="132" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
+  <rect x="280" y="16" width="236" height="36" rx="8" fill="#0f3d75" />
+  <rect x="280" y="44" width="236" height="8" fill="#0f3d75" />
+  <text x="398" y="40" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">2. Praproses Teks</text>
+  <text x="398" y="80" text-anchor="middle" fill="#1e293b" font-size="13">Case folding &amp; token entitas</text>
+  <text x="398" y="102" text-anchor="middle" fill="#475569" font-size="12.2">(token_apk &amp; token_url)</text>
+  <text x="398" y="126" text-anchor="middle" fill="#475569" font-size="12.2">Stopword &amp; Stemming Sastrawi</text>
 
   <!-- Kotak 3 -->
-  <rect x="548" y="16" width="236" height="128" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
-  <rect x="548" y="16" width="236" height="32" rx="8" fill="#0f3d75" />
-  <rect x="548" y="40" width="236" height="8" fill="#0f3d75" />
-  <text x="666" y="37" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">3. TF-IDF &amp; Partisi Data</text>
-  <text x="666" y="76" text-anchor="middle" fill="#1e293b" font-size="12.5">Deduplikasi: 1.159 teks unik</text>
-  <text x="666" y="96" text-anchor="middle" fill="#475569" font-size="12">TF-IDF (1, 2) maks. 3.000 fitur</text>
-  <text x="666" y="118" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="600">Split 80:20 (927 latih : 232 uji)</text>
+  <rect x="548" y="16" width="236" height="132" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
+  <rect x="548" y="16" width="236" height="36" rx="8" fill="#0f3d75" />
+  <rect x="548" y="44" width="236" height="8" fill="#0f3d75" />
+  <text x="666" y="40" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">3. TF-IDF &amp; Partisi Data</text>
+  <text x="666" y="80" text-anchor="middle" fill="#1e293b" font-size="13">Deduplikasi: 1.159 teks unik</text>
+  <text x="666" y="102" text-anchor="middle" fill="#475569" font-size="12.2">TF-IDF (1, 2) maks. 3.000 fitur</text>
+  <text x="666" y="126" text-anchor="middle" fill="#1d4ed8" font-size="12.5" font-weight="600">Split 80:20 (927 latih : 232 uji)</text>
 
   <!-- Kotak 4 -->
-  <rect x="548" y="192" width="236" height="128" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
-  <rect x="548" y="192" width="236" height="32" rx="8" fill="#0f3d75" />
-  <rect x="548" y="216" width="236" height="8" fill="#0f3d75" />
-  <text x="666" y="213" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">4. Pelatihan &amp; Penalaan</text>
-  <text x="666" y="252" text-anchor="middle" fill="#1e293b" font-size="12.5">LinearSVC (C=2,0) &amp; Platt</text>
-  <text x="666" y="272" text-anchor="middle" fill="#475569" font-size="12">vs Random Forest (100 pohon)</text>
-  <text x="666" y="294" text-anchor="middle" fill="#475569" font-size="12">GridSearch 36 kandidat 10-Fold CV</text>
+  <rect x="548" y="196" width="236" height="132" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
+  <rect x="548" y="196" width="236" height="36" rx="8" fill="#0f3d75" />
+  <rect x="548" y="224" width="236" height="8" fill="#0f3d75" />
+  <text x="666" y="220" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">4. Pelatihan &amp; Tuning</text>
+  <text x="666" y="260" text-anchor="middle" fill="#1e293b" font-size="13">LinearSVC (C=2,0) &amp; Platt</text>
+  <text x="666" y="282" text-anchor="middle" fill="#475569" font-size="12.2">vs Random Forest (100 pohon)</text>
+  <text x="666" y="306" text-anchor="middle" fill="#475569" font-size="12.2">GridSearch 36 kandidat 10-Fold CV</text>
 
   <!-- Kotak 5 -->
-  <rect x="280" y="192" width="236" height="128" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
-  <rect x="280" y="192" width="236" height="32" rx="8" fill="#0f3d75" />
-  <rect x="280" y="216" width="236" height="8" fill="#0f3d75" />
-  <text x="398" y="213" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">5. Evaluasi Komparatif</text>
-  <text x="398" y="252" text-anchor="middle" fill="#1e293b" font-size="12.5">Matriks Konfusi, ROC/PR, Brier</text>
-  <text x="398" y="272" text-anchor="middle" fill="#475569" font-size="12">6 Uji Ablasi &amp; Kontrol (n=45)</text>
-  <text x="398" y="294" text-anchor="middle" fill="#475569" font-size="12">Uji Eksternal &amp; Analisis SHAP</text>
+  <rect x="280" y="196" width="236" height="132" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
+  <rect x="280" y="196" width="236" height="36" rx="8" fill="#0f3d75" />
+  <rect x="280" y="224" width="236" height="8" fill="#0f3d75" />
+  <text x="398" y="220" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">5. Evaluasi Komparatif</text>
+  <text x="398" y="260" text-anchor="middle" fill="#1e293b" font-size="13">Matriks Konfusi, ROC/PR, Brier</text>
+  <text x="398" y="282" text-anchor="middle" fill="#475569" font-size="12.2">6 Uji Ablation &amp; Kontrol (n=45)</text>
+  <text x="398" y="306" text-anchor="middle" fill="#475569" font-size="12.2">Uji Eksternal &amp; Analisis SHAP</text>
 
   <!-- Kotak 6 (Focal Accent) -->
-  <rect x="16" y="192" width="232" height="128" rx="8" fill="rgba(194,65,12,0.06)" stroke="#c2410c" stroke-width="1.8" />
-  <rect x="16" y="192" width="232" height="32" rx="8" fill="#c2410c" />
-  <rect x="16" y="216" width="232" height="8" fill="#c2410c" />
-  <text x="132" y="213" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">6. Purwarupa TKT Level 6</text>
-  <text x="132" y="252" text-anchor="middle" fill="#1e293b" font-size="12.5">REST API &amp; Web Cek Pesan Pajak</text>
-  <text x="132" y="272" text-anchor="middle" fill="#475569" font-size="12">Ekstensi WhatsApp Web (MV3)</text>
-  <text x="132" y="294" text-anchor="middle" fill="#c2410c" font-size="12" font-weight="600">Daftar Putih DJP &amp; Alasan Awam</text>"""
+  <rect x="16" y="196" width="232" height="132" rx="8" fill="rgba(194,65,12,0.06)" stroke="#c2410c" stroke-width="1.8" />
+  <rect x="16" y="196" width="232" height="36" rx="8" fill="#c2410c" />
+  <rect x="16" y="224" width="232" height="8" fill="#c2410c" />
+  <text x="132" y="220" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">6. Prototipe TKT Level 6</text>
+  <text x="132" y="260" text-anchor="middle" fill="#1e293b" font-size="12.8">REST API &amp; Web Cek Pesan Pajak</text>
+  <text x="132" y="282" text-anchor="middle" fill="#475569" font-size="12.2">Ekstensi WhatsApp Web (MV3)</text>
+  <text x="132" y="306" text-anchor="middle" fill="#c2410c" font-size="12.2" font-weight="600">Whitelist DJP &amp; Alasan Awam</text>"""
 
 
 def _diagram_2_1_body() -> str:
-    # 3-zone vertical experimental flowchart, viewBox 800 x 596, all coords on 4px grid
+    # 3-zone vertical experimental flowchart, viewBox 824 x 620, all coords on 4px grid
     return """  <!-- Zona 1 -->
-  <rect x="16" y="16" width="768" height="148" rx="8" fill="rgba(15,23,42,0.025)" stroke="rgba(15,23,42,0.14)" stroke-width="1" />
-  <text x="28" y="36" fill="#475569" font-size="10.5" font-weight="700" letter-spacing="0.8" font-family="'Consolas','Courier New',monospace">ZONA 1 · KURASI DATA, PRAPROSES TEKS, &amp; PARTISI TERSTRATIFIKASI</text>
+  <rect x="16" y="16" width="792" height="148" rx="8" fill="rgba(15,23,42,0.025)" stroke="rgba(15,23,42,0.14)" stroke-width="1" />
+  <text x="28" y="36" fill="#475569" font-size="11" font-weight="700" letter-spacing="0.8" font-family="'Consolas','Courier New',monospace">ZONA 1 · KURASI DATA, PRAPROSES TEKS, &amp; PARTISI TERSTRATIFIKASI</text>
 
   <!-- Zona 2 -->
-  <rect x="16" y="200" width="676" height="144" rx="8" fill="rgba(29,78,216,0.035)" stroke="rgba(29,78,216,0.18)" stroke-width="1" />
+  <rect x="16" y="216" width="680" height="144" rx="8" fill="rgba(29,78,216,0.035)" stroke="rgba(29,78,216,0.18)" stroke-width="1" />
 
   <!-- Zona 3 -->
-  <rect x="16" y="384" width="676" height="140" rx="8" fill="rgba(194,65,12,0.03)" stroke="rgba(194,65,12,0.18)" stroke-width="1" />
+  <rect x="16" y="404" width="680" height="144" rx="8" fill="rgba(194,65,12,0.03)" stroke="rgba(194,65,12,0.18)" stroke-width="1" />
 
   <!-- Konektor Zona 1 -->
-  <line x1="252" y1="96" x2="280" y2="96" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)" />
-  <line x1="516" y1="96" x2="544" y2="96" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)" />
+  <line x1="260" y1="96" x2="292" y2="96" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)" />
+  <line x1="532" y1="96" x2="564" y2="96" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)" />
 
-  <!-- Tahap C -> Tahap D (927 latih) — turun di x=340 bebas dari label Zona 2 -->
-  <path d="M 596 144 V 164 Q 596 172 588 172 H 348 Q 340 172 340 180 V 232" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)" />
+  <!-- Tahap C -> Tahap D (927 latih) -->
+  <path d="M 616 144 V 168 Q 616 176 608 176 H 348 Q 340 176 340 184 V 248" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)" />
   <!-- Tahap C -> Jalur Kontrol (712 SMS umum) -->
-  <path d="M 652 144 V 184 Q 652 192 644 192 H 532 Q 524 192 524 200 V 232" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow-link)" />
-  <!-- Tahap C -> Tahap E (232 uji & eksternal via jalur kanan dan bawah luar Zona 3) -->
-  <path d="M 732 144 V 536 Q 732 544 724 544 H 218 Q 210 544 210 536 V 516" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow-link)" />
+  <path d="M 672 144 V 192 Q 672 200 664 200 H 536 Q 528 200 528 208 V 248" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow-link)" />
+  <!-- Tahap C -> Tahap E (232 uji & eksternal via jalur kanan luar) -->
+  <path d="M 756 144 V 556 Q 756 564 748 564 H 218 Q 210 564 210 556 V 536" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow-link)" />
 
-  <!-- Tahap D -> Tahap E (MODEL PLATT) — turun di x=316 bebas dari label Zona 3 -->
-  <line x1="316" y1="324" x2="316" y2="412" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)" />
-  <!-- Jalur Kontrol -> Tahap E (MODEL KONTROL) — belok kiri ke x=364 menuju Tahap E -->
-  <path d="M 524 324 V 356 Q 524 364 516 364 H 372 Q 364 364 364 372 V 412" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow-link)" />
+  <!-- Tahap D -> Tahap E (MODEL PLATT) -->
+  <line x1="316" y1="344" x2="316" y2="432" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)" />
+  <!-- Jalur Kontrol -> Tahap E (MODEL KONTROL) -->
+  <path d="M 528 344 V 376 Q 528 384 520 384 H 376 Q 368 384 368 392 V 432" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow-link)" />
   <!-- Tahap E -> Tahap F -->
-  <line x1="392" y1="464" x2="432" y2="464" stroke="#c2410c" stroke-width="2" marker-end="url(#arrow-accent)" />
+  <line x1="396" y1="484" x2="436" y2="484" stroke="#c2410c" stroke-width="2" marker-end="url(#arrow-accent)" />
 
-  <!-- Label Zona (lebar <= 272px agar 100% bebas tabrakan panah) -->
-  <rect x="24" y="208" width="268" height="14" rx="2" fill="#f7f9fd" />
-  <text x="28" y="220" fill="#1d4ed8" font-size="10.2" font-weight="700" letter-spacing="0.6" font-family="'Consolas','Courier New',monospace">ZONA 2 · MODEL &amp; KONTROL BIAS</text>
+  <!-- Label Zona -->
+  <rect x="24" y="224" width="268" height="16" rx="2" fill="#f7f9fd" />
+  <text x="28" y="236" fill="#1d4ed8" font-size="11" font-weight="700" letter-spacing="0.6" font-family="'Consolas','Courier New',monospace">ZONA 2 · MODEL &amp; KONTROL BIAS</text>
 
-  <rect x="24" y="392" width="268" height="14" rx="2" fill="#fdf8f6" />
-  <text x="28" y="404" fill="#c2410c" font-size="10.2" font-weight="700" letter-spacing="0.6" font-family="'Consolas','Courier New',monospace">ZONA 3 · EVALUASI &amp; TKT 6</text>
+  <rect x="24" y="412" width="268" height="16" rx="2" fill="#fdf8f6" />
+  <text x="28" y="424" fill="#c2410c" font-size="11" font-weight="700" letter-spacing="0.6" font-family="'Consolas','Courier New',monospace">ZONA 3 · EVALUASI &amp; TKT 6</text>
 
-  <!-- Label Konektor dengan Mask Putih -->
-  <rect x="424" y="164" width="88" height="14" rx="2" fill="#ffffff" />
-  <text x="468" y="175" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="700" font-family="'Consolas','Courier New',monospace">927 LATIH</text>
+  <!-- Label Konektor dengan Mask Putih (bersih dari siku panah) -->
+  <rect x="432" y="168" width="92" height="16" rx="2" fill="#ffffff" />
+  <text x="478" y="180" text-anchor="middle" fill="#475569" font-size="11" font-weight="700" font-family="'Consolas','Courier New',monospace">927 LATIH</text>
 
-  <rect x="548" y="184" width="104" height="14" rx="2" fill="#ffffff" />
-  <text x="600" y="195" text-anchor="middle" fill="#1d4ed8" font-size="10.5" font-weight="700" font-family="'Consolas','Courier New',monospace">712 SMS UMUM</text>
+  <rect x="544" y="192" width="104" height="16" rx="2" fill="#ffffff" />
+  <text x="596" y="204" text-anchor="middle" fill="#1d4ed8" font-size="11" font-weight="700" font-family="'Consolas','Courier New',monospace">712 SMS UMUM</text>
 
-  <rect x="680" y="280" width="104" height="14" rx="2" fill="#ffffff" />
-  <text x="732" y="291" text-anchor="middle" fill="#1d4ed8" font-size="10" font-weight="700" font-family="'Consolas','Courier New',monospace">232 UJI &amp; EKS.</text>
+  <rect x="702" y="288" width="108" height="16" rx="2" fill="#ffffff" />
+  <text x="756" y="300" text-anchor="middle" fill="#1d4ed8" font-size="11" font-weight="700" font-family="'Consolas','Courier New',monospace">232 UJI &amp; EKS.</text>
 
-  <rect x="192" y="356" width="112" height="14" rx="2" fill="#ffffff" />
-  <text x="248" y="367" text-anchor="middle" fill="#475569" font-size="10" font-weight="700" font-family="'Consolas','Courier New',monospace">MODEL PLATT</text>
+  <rect x="196" y="374" width="112" height="16" rx="2" fill="#ffffff" />
+  <text x="252" y="386" text-anchor="middle" fill="#475569" font-size="11" font-weight="700" font-family="'Consolas','Courier New',monospace">MODEL PLATT</text>
 
-  <rect x="392" y="356" width="112" height="14" rx="2" fill="#ffffff" />
-  <text x="448" y="367" text-anchor="middle" fill="#1d4ed8" font-size="10" font-weight="700" font-family="'Consolas','Courier New',monospace">MODEL KONTROL</text>
+  <rect x="394" y="374" width="116" height="16" rx="2" fill="#ffffff" />
+  <text x="452" y="386" text-anchor="middle" fill="#1d4ed8" font-size="11" font-weight="700" font-family="'Consolas','Courier New',monospace">MODEL KONTROL</text>
 
   <!-- Kotak A -->
-  <rect x="28" y="48" width="224" height="96" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.4" />
-  <text x="40" y="70" fill="#475569" font-size="10.5" font-weight="700" font-family="'Consolas','Courier New',monospace">TAHAP A · KORPUS</text>
+  <rect x="28" y="48" width="232" height="96" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.4" />
+  <text x="40" y="70" fill="#475569" font-size="11" font-weight="700" font-family="'Consolas','Courier New',monospace">TAHAP A · KORPUS</text>
   <text x="40" y="92" fill="#0f172a" font-size="14" font-weight="700">Himpun Korpus Seimbang</text>
-  <text x="40" y="112" fill="#334155" font-size="11.5">260 pajak + 904 SMS = 1.164</text>
-  <text x="40" y="130" fill="#475569" font-size="11">+3.091 eks. (dedup = 2.521)</text>
+  <text x="40" y="114" fill="#334155" font-size="12">260 pajak + 904 SMS = 1.164</text>
+  <text x="40" y="132" fill="#475569" font-size="11.5">+3.091 eks. (dedup = 2.521)</text>
 
   <!-- Kotak B -->
-  <rect x="284" y="48" width="232" height="96" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.4" />
-  <text x="296" y="70" fill="#475569" font-size="10.5" font-weight="700" font-family="'Consolas','Courier New',monospace">TAHAP B · PRAPROSES</text>
-  <text x="296" y="92" fill="#0f172a" font-size="14" font-weight="700">Normalisasi Teks Lokal</text>
-  <text x="296" y="112" fill="#334155" font-size="12">Sandi token_apk &amp; token_url</text>
-  <text x="296" y="130" fill="#475569" font-size="11.5">Stopword &amp; Stemming Sastrawi</text>
+  <rect x="296" y="48" width="236" height="96" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.4" />
+  <text x="308" y="70" fill="#475569" font-size="11" font-weight="700" font-family="'Consolas','Courier New',monospace">TAHAP B · PRAPROSES</text>
+  <text x="308" y="92" fill="#0f172a" font-size="14" font-weight="700">Normalisasi Teks Lokal</text>
+  <text x="308" y="114" fill="#334155" font-size="11.8">Encoding token_apk &amp; token_url</text>
+  <text x="308" y="132" fill="#475569" font-size="11.5">Stopword &amp; Stemming Sastrawi</text>
 
   <!-- Kotak C -->
-  <rect x="548" y="48" width="224" height="96" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.4" />
-  <text x="560" y="70" fill="#475569" font-size="10.5" font-weight="700" font-family="'Consolas','Courier New',monospace">TAHAP C · SPLIT 80:20</text>
-  <text x="560" y="92" fill="#0f172a" font-size="14" font-weight="700">Deduplikasi &amp; Partisi</text>
-  <text x="560" y="112" fill="#334155" font-size="12">1.159 unik (927 : 232)</text>
-  <text x="560" y="130" fill="#475569" font-size="11.5">Korpus perluasan = 2.519 unik</text>
+  <rect x="568" y="48" width="228" height="96" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.4" />
+  <text x="580" y="70" fill="#475569" font-size="11" font-weight="700" font-family="'Consolas','Courier New',monospace">TAHAP C · SPLIT 80:20</text>
+  <text x="580" y="92" fill="#0f172a" font-size="14" font-weight="700">Deduplikasi &amp; Partisi</text>
+  <text x="580" y="114" fill="#334155" font-size="12">1.159 unik (927 : 232)</text>
+  <text x="580" y="132" fill="#475569" font-size="11.5">Korpus perluasan = 2.519 unik</text>
 
   <!-- Kotak D -->
-  <rect x="28" y="236" width="336" height="88" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.4" />
-  <text x="40" y="256" fill="#1d4ed8" font-size="10.5" font-weight="700" font-family="'Consolas','Courier New',monospace">TAHAP D · PENYETELAN &amp; KALIBRASI</text>
-  <text x="40" y="278" fill="#0f172a" font-size="14" font-weight="700">GridSearch 10-Fold CV + Platt</text>
-  <text x="40" y="298" fill="#334155" font-size="12">TF-IDF (1, 2) maks. 3.000; 36 kandidat model</text>
-  <text x="40" y="314" fill="#475569" font-size="11.5">Kalibrasi sigmoid 5-lipatan (LinearSVC C=2,0)</text>
+  <rect x="28" y="252" width="340" height="92" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.4" />
+  <text x="40" y="272" fill="#1d4ed8" font-size="11" font-weight="700" font-family="'Consolas','Courier New',monospace">TAHAP D · TUNING &amp; KALIBRASI</text>
+  <text x="40" y="294" fill="#0f172a" font-size="14" font-weight="700">GridSearch 10-Fold CV + Platt</text>
+  <text x="40" y="314" fill="#334155" font-size="12">TF-IDF (1, 2) maks. 3.000; 36 kandidat model</text>
+  <text x="40" y="332" fill="#475569" font-size="11.8">Kalibrasi sigmoid 5-fold (LinearSVC C=2,0)</text>
 
   <!-- Kotak Kontrol -->
-  <rect x="388" y="236" width="288" height="88" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4" />
-  <text x="400" y="256" fill="#1d4ed8" font-size="10.5" font-weight="700" font-family="'Consolas','Courier New',monospace">JALUR KONTROL · RUMUSAN (b)</text>
-  <text x="400" y="278" fill="#0f172a" font-size="14" font-weight="700">Latih Tanpa Korpus Pajak</text>
-  <text x="400" y="298" fill="#334155" font-size="12">Dilatih hanya 712 SMS umum</text>
-  <text x="400" y="314" fill="#475569" font-size="11.5">Pembanding bias di n = 45 pajak</text>
+  <rect x="392" y="252" width="292" height="92" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4" />
+  <text x="404" y="272" fill="#1d4ed8" font-size="11" font-weight="700" font-family="'Consolas','Courier New',monospace">JALUR KONTROL · RUMUSAN (b)</text>
+  <text x="404" y="294" fill="#0f172a" font-size="14" font-weight="700">Latih Tanpa Korpus Pajak</text>
+  <text x="404" y="314" fill="#334155" font-size="12">Dilatih hanya 712 SMS umum</text>
+  <text x="404" y="332" fill="#475569" font-size="11.8">Pembanding bias di n = 45 pajak</text>
 
   <!-- Kotak E -->
-  <rect x="28" y="416" width="364" height="96" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.4" />
-  <text x="40" y="436" fill="#475569" font-size="10.5" font-weight="700" font-family="'Consolas','Courier New',monospace">TAHAP E · EVALUASI &amp; XAI</text>
-  <text x="40" y="458" fill="#0f172a" font-size="14" font-weight="700">Uji Holdout, Ablasi, &amp; Lintas Korpus</text>
-  <text x="40" y="478" fill="#334155" font-size="12">Akurasi, F1, ROC/PR, Brier, &amp; 6 ablatif</text>
-  <text x="40" y="496" fill="#475569" font-size="11.5">Kontrol bias, 1.360 eksternal, bobot &amp; SHAP</text>
+  <rect x="28" y="436" width="368" height="96" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.4" />
+  <text x="40" y="456" fill="#475569" font-size="11" font-weight="700" font-family="'Consolas','Courier New',monospace">TAHAP E · EVALUASI &amp; XAI</text>
+  <text x="40" y="478" fill="#0f172a" font-size="14" font-weight="700">Holdout, Ablation Study, &amp; Lintas Korpus</text>
+  <text x="40" y="500" fill="#334155" font-size="12">Akurasi, F1, ROC/PR, Brier, &amp; 6 ablation</text>
+  <text x="40" y="518" fill="#475569" font-size="11.8">Kontrol bias, 1.360 eksternal, bobot &amp; SHAP</text>
 
   <!-- Kotak F (Focal) -->
-  <rect x="436" y="416" width="240" height="96" rx="6" fill="rgba(194,65,12,0.06)" stroke="#c2410c" stroke-width="1.8" />
-  <text x="448" y="436" fill="#c2410c" font-size="10.5" font-weight="700" font-family="'Consolas','Courier New',monospace">TAHAP F · PURWARUPA TKT 6</text>
-  <text x="448" y="458" fill="#0f172a" font-size="14" font-weight="700">Layanan Web &amp; Ekstensi</text>
-  <text x="448" y="478" fill="#334155" font-size="12">Bundel .joblib + API (&lt;100 ms)</text>
-  <text x="448" y="496" fill="#c2410c" font-size="11.5" font-weight="600">Daftar putih DJP &amp; alasan awam</text>
+  <rect x="440" y="436" width="244" height="96" rx="6" fill="rgba(194,65,12,0.06)" stroke="#c2410c" stroke-width="1.8" />
+  <text x="452" y="456" fill="#c2410c" font-size="11" font-weight="700" font-family="'Consolas','Courier New',monospace">TAHAP F · PROTOTIPE TKT 6</text>
+  <text x="452" y="478" fill="#0f172a" font-size="14" font-weight="700">Layanan Web &amp; Ekstensi</text>
+  <text x="452" y="500" fill="#334155" font-size="12">Bundel .joblib + API (&lt;100 ms)</text>
+  <text x="452" y="518" fill="#c2410c" font-size="12" font-weight="600">Whitelist DJP &amp; alasan awam</text>
 
   <!-- Legenda -->
-  <line x1="16" y1="564" x2="784" y2="564" stroke="#cbd5e1" stroke-width="1" />
-  <text x="16" y="582" fill="#475569" font-size="11" font-weight="700">LEGENDA:</text>
-  <line x1="92" y1="578" x2="128" y2="578" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)" />
-  <text x="136" y="582" fill="#334155" font-size="11.5">Alur utama eksperimen</text>
-  <line x1="308" y1="578" x2="344" y2="578" stroke="#1d4ed8" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow-link)" />
-  <text x="352" y="582" fill="#334155" font-size="11.5">Jalur kontrol &amp; partisi data uji</text>
-  <line x1="564" y1="578" x2="600" y2="578" stroke="#c2410c" stroke-width="2" marker-end="url(#arrow-accent)" />
-  <text x="608" y="582" fill="#334155" font-size="11.5">Keluaran model ke TKT 6</text>"""
+  <line x1="16" y1="584" x2="808" y2="584" stroke="#cbd5e1" stroke-width="1" />
+  <text x="16" y="604" fill="#475569" font-size="11.5" font-weight="700">LEGENDA:</text>
+  <line x1="92" y1="600" x2="128" y2="600" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)" />
+  <text x="136" y="604" fill="#334155" font-size="12">Alur utama eksperimen</text>
+  <line x1="316" y1="600" x2="352" y2="600" stroke="#1d4ed8" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow-link)" />
+  <text x="360" y="604" fill="#334155" font-size="12">Jalur kontrol &amp; partisi data uji</text>
+  <line x1="580" y1="600" x2="616" y2="600" stroke="#c2410c" stroke-width="2" marker-end="url(#arrow-accent)" />
+  <text x="624" y="604" fill="#334155" font-size="12">Keluaran model ke TKT 6</text>"""
 
 
 def _diagram_3_1_body() -> str:
-    # Architecture diagram: viewBox 800 x 540, all coords on 4px grid
+    # Architecture diagram: viewBox 800 x 548, all coords on 4px grid
     return """  <!-- Zona 1 -->
   <rect x="16" y="16" width="768" height="148" rx="8" fill="rgba(15,23,42,0.025)" stroke="rgba(15,23,42,0.14)" stroke-width="1" />
-  <text x="28" y="36" fill="#475569" font-size="10.5" font-weight="700" letter-spacing="1.0" font-family="'Consolas','Courier New',monospace">ZONA 1 · KANAL PENGGUNA (TANPA PENYIMPANAN TEKS)</text>
+  <text x="28" y="36" fill="#475569" font-size="11" font-weight="700" letter-spacing="0.9" font-family="'Consolas','Courier New',monospace">ZONA 1 · KANAL PENGGUNA (TANPA PENYIMPANAN TEKS)</text>
 
   <!-- Zona 2 -->
-  <rect x="16" y="196" width="768" height="224" rx="8" fill="rgba(29,78,216,0.035)" stroke="rgba(29,78,216,0.18)" stroke-width="1" />
+  <rect x="16" y="196" width="768" height="232" rx="8" fill="rgba(29,78,216,0.035)" stroke="rgba(29,78,216,0.18)" stroke-width="1" />
 
   <!-- Zona 3 -->
-  <rect x="16" y="452" width="768" height="72" rx="8" fill="rgba(194,65,12,0.03)" stroke="rgba(194,65,12,0.18)" stroke-width="1" />
+  <rect x="16" y="460" width="768" height="72" rx="8" fill="rgba(194,65,12,0.03)" stroke="rgba(194,65,12,0.18)" stroke-width="1" />
 
-  <!-- Konektor (x=316 di kanan label Zona 2 agar 100% bebas tabrakan teks) -->
+  <!-- Konektor -->
   <line x1="316" y1="148" x2="316" y2="224" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-link)" />
-  <rect x="236" y="172" width="160" height="14" rx="2" fill="#ffffff" />
-  <text x="316" y="183" text-anchor="middle" fill="#1d4ed8" font-size="10.2" font-weight="700" font-family="'Consolas','Courier New',monospace">GET / &amp; POST /predict</text>
+  <rect x="232" y="170" width="168" height="16" rx="2" fill="#ffffff" />
+  <text x="316" y="182" text-anchor="middle" fill="#1d4ed8" font-size="11" font-weight="700" font-family="'Consolas','Courier New',monospace">GET / &amp; POST /predict</text>
 
   <line x1="592" y1="148" x2="592" y2="224" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow-link)" />
-  <rect x="500" y="172" width="184" height="14" rx="2" fill="#ffffff" />
-  <text x="592" y="183" text-anchor="middle" fill="#1d4ed8" font-size="10.2" font-weight="700" font-family="'Consolas','Courier New',monospace">Service Worker POST /predict</text>
+  <rect x="492" y="170" width="200" height="16" rx="2" fill="#ffffff" />
+  <text x="592" y="182" text-anchor="middle" fill="#1d4ed8" font-size="11" font-weight="700" font-family="'Consolas','Courier New',monospace">Service Worker POST /predict</text>
 
   <!-- API -> 3 Modul Inferensi -->
-  <line x1="400" y1="296" x2="400" y2="324" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)" />
-  <path d="M 400 308 H 152 Q 144 308 144 316 V 324" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)" />
-  <path d="M 400 308 H 648 Q 656 308 656 316 V 324" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)" />
-  <rect x="336" y="302" width="128" height="12" rx="2" fill="#ffffff" />
-  <text x="400" y="311" text-anchor="middle" fill="#1e293b" font-size="10" font-weight="700" font-family="'Consolas','Courier New',monospace">INFERENCE.PY</text>
+  <line x1="400" y1="300" x2="400" y2="328" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)" />
+  <path d="M 400 312 H 152 Q 144 312 144 320 V 328" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)" />
+  <path d="M 400 312 H 648 Q 656 312 656 320 V 328" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)" />
+  <rect x="336" y="304" width="128" height="14" rx="2" fill="#ffffff" />
+  <text x="400" y="315" text-anchor="middle" fill="#1e293b" font-size="10.5" font-weight="700" font-family="'Consolas','Courier New',monospace">INFERENCE.PY</text>
 
   <!-- Model -> Modul 2 -->
-  <line x1="400" y1="476" x2="400" y2="412" stroke="#c2410c" stroke-width="1.8" marker-end="url(#arrow-accent)" />
-  <rect x="316" y="428" width="168" height="14" rx="2" fill="#ffffff" />
-  <text x="400" y="439" text-anchor="middle" fill="#c2410c" font-size="10.5" font-weight="700" font-family="'Consolas','Courier New',monospace">MUAT MODEL JOBLIB</text>
+  <line x1="400" y1="484" x2="400" y2="416" stroke="#c2410c" stroke-width="1.8" marker-end="url(#arrow-accent)" />
+  <rect x="316" y="436" width="168" height="16" rx="2" fill="#ffffff" />
+  <text x="400" y="448" text-anchor="middle" fill="#c2410c" font-size="11" font-weight="700" font-family="'Consolas','Courier New',monospace">MUAT MODEL JOBLIB</text>
 
-  <rect x="24" y="204" width="272" height="14" rx="2" fill="#f7f9fd" />
-  <text x="28" y="216" fill="#1d4ed8" font-size="10.2" font-weight="700" letter-spacing="0.6" font-family="'Consolas','Courier New',monospace">ZONA 2 · REST API &amp; INFERENSI</text>
+  <rect x="24" y="204" width="272" height="16" rx="2" fill="#f7f9fd" />
+  <text x="28" y="216" fill="#1d4ed8" font-size="11" font-weight="700" letter-spacing="0.6" font-family="'Consolas','Courier New',monospace">ZONA 2 · REST API &amp; INFERENSI</text>
 
-  <rect x="24" y="458" width="352" height="14" rx="2" fill="#fdf8f6" />
-  <text x="28" y="470" fill="#c2410c" font-size="10.5" font-weight="700" letter-spacing="1.0" font-family="'Consolas','Courier New',monospace">ZONA 3 · ARTEFAK MODEL LURING (DIREKTORI ML/)</text>
+  <rect x="24" y="466" width="344" height="16" rx="2" fill="#fdf8f6" />
+  <text x="28" y="478" fill="#c2410c" font-size="10.6" font-weight="700" letter-spacing="0.6" font-family="'Consolas','Courier New',monospace">ZONA 3 · ARTEFAK MODEL OFFLINE (DIREKTORI ML/)</text>
 
   <!-- Node 1a: Web -->
   <rect x="28" y="48" width="360" height="100" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.4" />
-  <text x="44" y="68" fill="#1d4ed8" font-size="10.5" font-weight="700" font-family="'Consolas','Courier New',monospace">APLIKASI WEB · APP/FRONTEND/</text>
-  <text x="44" y="90" fill="#0f172a" font-size="14.5" font-weight="700">Antarmuka Web Cek Pesan Pajak</text>
-  <text x="44" y="112" fill="#334155" font-size="12">Panel periksa pesan, sorotan bahaya interaktif,</text>
-  <text x="44" y="132" fill="#475569" font-size="11.5">tab Web Resmi, Darurat .apk, &amp; Info Akademik</text>
+  <text x="44" y="68" fill="#1d4ed8" font-size="11" font-weight="700" font-family="'Consolas','Courier New',monospace">APLIKASI WEB · APP/FRONTEND/</text>
+  <text x="44" y="92" fill="#0f172a" font-size="14.5" font-weight="700">Antarmuka Web Cek Pesan Pajak</text>
+  <text x="44" y="114" fill="#334155" font-size="12">Panel periksa pesan, sorotan bahaya interaktif,</text>
+  <text x="44" y="134" fill="#475569" font-size="11.8">tab Web Resmi, Darurat .apk, &amp; Info Akademik</text>
 
   <!-- Node 1b: Ekstensi -->
   <rect x="412" y="48" width="360" height="100" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.4" />
-  <text x="428" y="68" fill="#1d4ed8" font-size="10.5" font-weight="700" font-family="'Consolas','Courier New',monospace">EKSTENSI CHROME · MANIFEST V3 (V1.2.0)</text>
-  <text x="428" y="90" fill="#0f172a" font-size="14.5" font-weight="700">Pelindung WhatsApp Web &amp; Popup</text>
-  <text x="428" y="112" fill="#334155" font-size="12">Pemindai DOM pesan (&ge;8 kar., .apk, atau tautan)</text>
-  <text x="428" y="132" fill="#475569" font-size="11.5">Menampilkan lencana risiko langsung di obrolan</text>
+  <text x="428" y="68" fill="#1d4ed8" font-size="11" font-weight="700" font-family="'Consolas','Courier New',monospace">EKSTENSI CHROME · MANIFEST V3 (V1.2.0)</text>
+  <text x="428" y="92" fill="#0f172a" font-size="14.5" font-weight="700">Pelindung WhatsApp Web &amp; Popup</text>
+  <text x="428" y="114" fill="#334155" font-size="12">Pemindai DOM pesan (&ge;8 kar., .apk, atau tautan)</text>
+  <text x="428" y="134" fill="#475569" font-size="11.8">Menampilkan badge risiko langsung di chat</text>
 
   <!-- Node 2: FastAPI -->
-  <rect x="28" y="228" width="744" height="68" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5" />
-  <text x="44" y="248" fill="#1d4ed8" font-size="10.5" font-weight="700" font-family="'Consolas','Courier New',monospace">REST API · FASTAPI 0.163.1 &amp; UVICORN 0.54.0 (KONTRAK V2.1.0)</text>
-  <text x="44" y="268" fill="#0f172a" font-size="14.5" font-weight="700">Layanan Terpadu (app/backend/api.py)</text>
-  <text x="44" y="286" fill="#334155" font-size="10.8">Endpoint: /predict, /predict/batch, /health, /simulasi-wa, /api/academic-summary · CORS, CSP, 60/mnt</text>
+  <rect x="28" y="228" width="744" height="72" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5" />
+  <text x="44" y="248" fill="#1d4ed8" font-size="11" font-weight="700" font-family="'Consolas','Courier New',monospace">REST API · FASTAPI 0.163.1 &amp; UVICORN 0.54.0 (KONTRAK V2.1.0)</text>
+  <text x="44" y="270" fill="#0f172a" font-size="14.5" font-weight="700">Layanan Terpadu (app/backend/api.py)</text>
+  <text x="44" y="290" fill="#334155" font-size="11.5">Endpoint: /predict, /predict/batch, /health, /simulasi-wa, /api/academic-summary · CORS, CSP, 60/mnt</text>
 
   <!-- Modul 1 -->
-  <rect x="28" y="328" width="232" height="80" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.4" />
-  <text x="40" y="348" fill="#475569" font-size="10" font-weight="700" font-family="'Consolas','Courier New',monospace">MODUL 1 · PRAPROSES</text>
-  <text x="40" y="368" fill="#0f172a" font-size="13.5" font-weight="700">Normalisasi &amp; TF-IDF</text>
-  <text x="40" y="388" fill="#334155" font-size="11.5">Stemming Sastrawi (cache 20rb)</text>
-  <text x="40" y="402" fill="#475569" font-size="11.5">Sandi token_apk &amp; token_url</text>
+  <rect x="28" y="332" width="232" height="84" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.4" />
+  <text x="40" y="352" fill="#475569" font-size="10.5" font-weight="700" font-family="'Consolas','Courier New',monospace">MODUL 1 · PRAPROSES</text>
+  <text x="40" y="372" fill="#0f172a" font-size="13.5" font-weight="700">Normalisasi &amp; TF-IDF</text>
+  <text x="40" y="392" fill="#334155" font-size="11.6">Stemming Sastrawi (cache 20rb)</text>
+  <text x="40" y="408" fill="#475569" font-size="11.6">Encoding token_apk &amp; token_url</text>
 
   <!-- Modul 2 -->
-  <rect x="280" y="328" width="240" height="80" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.4" />
-  <text x="292" y="348" fill="#475569" font-size="10" font-weight="700" font-family="'Consolas','Courier New',monospace">MODUL 2 · KLASIFIKASI &amp; XAI</text>
-  <text x="292" y="368" fill="#0f172a" font-size="13.5" font-weight="700">Skor Platt &amp; Alasan Awam</text>
-  <text x="292" y="388" fill="#334155" font-size="11.5">Tingkat TINGGI / SEDANG / RENDAH</text>
-  <text x="292" y="402" fill="#475569" font-size="11.5">Ekstraksi kata pemicu &amp; sorotan</text>
+  <rect x="280" y="332" width="240" height="84" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="1.4" />
+  <text x="292" y="352" fill="#475569" font-size="10.5" font-weight="700" font-family="'Consolas','Courier New',monospace">MODUL 2 · KLASIFIKASI &amp; XAI</text>
+  <text x="292" y="372" fill="#0f172a" font-size="13.5" font-weight="700">Skor Platt &amp; Alasan Awam</text>
+  <text x="292" y="392" fill="#334155" font-size="11.6">Tingkat TINGGI / SEDANG / RENDAH</text>
+  <text x="292" y="408" fill="#475569" font-size="11.6">Ekstraksi kata pemicu &amp; sorotan</text>
 
   <!-- Modul 3 (Focal) -->
-  <rect x="540" y="328" width="232" height="80" rx="6" fill="rgba(194,65,12,0.06)" stroke="#c2410c" stroke-width="1.8" />
-  <text x="552" y="348" fill="#c2410c" font-size="10" font-weight="700" font-family="'Consolas','Courier New',monospace">MODUL 3 · ATURAN DJP</text>
-  <text x="552" y="368" fill="#0f172a" font-size="13">Aturan .apk &amp; Daftar Putih</text>
-  <text x="552" y="388" fill="#334155" font-size="11.5">Deteksi .apk (eskalasi TINGGI)</text>
-  <text x="552" y="402" fill="#c2410c" font-size="11.5" font-weight="600">79 TLD &amp; domain sah pajak.go.id</text>
+  <rect x="540" y="332" width="232" height="84" rx="6" fill="rgba(194,65,12,0.06)" stroke="#c2410c" stroke-width="1.8" />
+  <text x="552" y="352" fill="#c2410c" font-size="10.5" font-weight="700" font-family="'Consolas','Courier New',monospace">MODUL 3 · ATURAN DJP</text>
+  <text x="552" y="372" fill="#0f172a" font-size="13.5" font-weight="700">Aturan .apk &amp; Whitelist</text>
+  <text x="552" y="392" fill="#334155" font-size="11.6">Deteksi .apk (eskalasi TINGGI)</text>
+  <text x="552" y="408" fill="#c2410c" font-size="11.6" font-weight="600">79 TLD &amp; domain sah pajak.go.id</text>
 
   <!-- Node 3: Joblib -->
-  <rect x="28" y="476" width="744" height="40" rx="6" fill="#ffffff" stroke="#c2410c" stroke-width="1.5" />
-  <text x="400" y="501" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Bundel Model Terlatih (model_phishing_pajak.joblib) · TF-IDF 3.000 + LinearSVC Platt + RF</text>"""
+  <rect x="28" y="484" width="744" height="40" rx="6" fill="#ffffff" stroke="#c2410c" stroke-width="1.5" />
+  <text x="400" y="509" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">Bundel Model Terlatih (model_phishing_pajak.joblib) · TF-IDF 3.000 + LinearSVC Platt + RF</text>"""
 
 
 def _diagram_l_1_body() -> str:
@@ -346,11 +347,11 @@ def _diagram_l_1_body() -> str:
   <text x="140" y="305" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">Periksa Pesan</text>
   <text x="42" y="336" fill="#475569" font-size="11" font-weight="600">Contoh Uji Cepat:</text>
   <rect x="42" y="346" width="62" height="34" rx="4" fill="#fef2f2" stroke="#c2410c" stroke-width="1" />
-  <text x="73" y="367" text-anchor="middle" fill="#9a3412" font-size="10" font-weight="600">File .apk</text>
+  <text x="73" y="367" text-anchor="middle" fill="#9a3412" font-size="10.5" font-weight="600">File .apk</text>
   <rect x="109" y="346" width="62" height="34" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="1" />
-  <text x="140" y="367" text-anchor="middle" fill="#92400e" font-size="9.5" font-weight="600">Link Palsu</text>
+  <text x="140" y="367" text-anchor="middle" fill="#92400e" font-size="10.5" font-weight="600">Link Palsu</text>
   <rect x="176" y="346" width="62" height="34" rx="4" fill="#f0fdf4" stroke="#15803d" stroke-width="1" />
-  <text x="207" y="367" text-anchor="middle" fill="#166534" font-size="9.5" font-weight="600">Resmi DJP</text>
+  <text x="207" y="367" text-anchor="middle" fill="#166534" font-size="10.5" font-weight="600">Resmi DJP</text>
 
   <!-- Kolom Hasil Kanan -->
   <rect x="264" y="108" width="232" height="288" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
@@ -374,7 +375,7 @@ def _diagram_l_1_body() -> str:
 
   <!-- Footer Web -->
   <rect x="28" y="408" width="468" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
-  <text x="44" y="432" fill="#475569" font-size="11">Purwarupa TA UNSIA (TKT 6)</text>
+  <text x="44" y="432" fill="#475569" font-size="11.5">Prototipe TA UNSIA (TKT 6)</text>
   <rect x="348" y="416" width="136" height="24" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.2" />
   <text x="416" y="432" text-anchor="middle" fill="#1d4ed8" font-size="11" font-weight="700">Info Akademik</text>
 
@@ -464,81 +465,82 @@ def _diagram_l_7_usecase_body() -> str:
 
 
 def _diagram_l_8_sequence_body() -> str:
-    # UML Sequence Diagram: viewBox 800 x 476
+    # UML Sequence Diagram: viewBox 820 x 512 (widened lifelines + 11px labels for A4 legibility)
     return """  <!-- Lifelines headers -->
-  <rect x="24" y="20" width="112" height="44" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" />
-  <text x="80" y="40" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">Pengguna</text>
-  <text x="80" y="55" text-anchor="middle" fill="#475569" font-size="9.5">(Wajib Pajak)</text>
+  <rect x="16" y="20" width="128" height="48" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5" />
+  <text x="80" y="42" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">Pengguna</text>
+  <text x="80" y="58" text-anchor="middle" fill="#475569" font-size="10.5">(Wajib Pajak)</text>
 
-  <rect x="172" y="20" width="136" height="44" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4" />
-  <text x="240" y="40" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">Web / Ekstensi</text>
-  <text x="240" y="55" text-anchor="middle" fill="#475569" font-size="9.5">(UI / MV3)</text>
+  <rect x="180" y="20" width="136" height="48" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5" />
+  <text x="248" y="42" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">Web / Ekstensi</text>
+  <text x="248" y="58" text-anchor="middle" fill="#475569" font-size="10.5">(UI / MV3)</text>
 
-  <rect x="344" y="20" width="128" height="44" rx="6" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.4" />
-  <text x="408" y="40" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">REST API</text>
-  <text x="408" y="55" text-anchor="middle" fill="#475569" font-size="9.5">(api.py)</text>
+  <rect x="352" y="20" width="132" height="48" rx="6" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.5" />
+  <text x="418" y="42" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">REST API</text>
+  <text x="418" y="58" text-anchor="middle" fill="#475569" font-size="10.5">(api.py)</text>
 
-  <rect x="504" y="20" width="128" height="44" rx="6" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.4" />
-  <text x="568" y="40" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">Mesin Inferensi</text>
-  <text x="568" y="55" text-anchor="middle" fill="#475569" font-size="9.5">(inference.py)</text>
+  <rect x="516" y="20" width="136" height="48" rx="6" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.5" />
+  <text x="584" y="42" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">Mesin Inferensi</text>
+  <text x="584" y="58" text-anchor="middle" fill="#475569" font-size="10.5">(inference.py)</text>
 
-  <rect x="656" y="20" width="124" height="44" rx="6" fill="rgba(194,65,12,0.08)" stroke="#c2410c" stroke-width="1.4" />
-  <text x="718" y="40" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">Model &amp; Aturan</text>
-  <text x="718" y="55" text-anchor="middle" fill="#c2410c" font-size="9.5">(.joblib + DJP)</text>
+  <rect x="676" y="20" width="128" height="48" rx="6" fill="rgba(194,65,12,0.08)" stroke="#c2410c" stroke-width="1.5" />
+  <text x="740" y="42" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">Model &amp; Aturan</text>
+  <text x="740" y="58" text-anchor="middle" fill="#c2410c" font-size="10.5">(.joblib + DJP)</text>
 
   <!-- Vertical dashed lifelines -->
-  <line x1="80" y1="64" x2="80" y2="452" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" />
-  <line x1="240" y1="64" x2="240" y2="452" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" />
-  <line x1="408" y1="64" x2="408" y2="452" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" />
-  <line x1="568" y1="64" x2="568" y2="452" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" />
-  <line x1="718" y1="64" x2="718" y2="452" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" />
+  <line x1="80" y1="68" x2="80" y2="448" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" />
+  <line x1="248" y1="68" x2="248" y2="448" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" />
+  <line x1="418" y1="68" x2="418" y2="448" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" />
+  <line x1="584" y1="68" x2="584" y2="448" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" />
+  <line x1="740" y1="68" x2="740" y2="448" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4" />
 
   <!-- Activation bars -->
-  <rect x="234" y="100" width="12" height="316" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1" />
-  <rect x="402" y="140" width="12" height="236" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
-  <rect x="562" y="180" width="12" height="160" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
-  <rect x="712" y="212" width="12" height="88" fill="#ffedd5" stroke="#c2410c" stroke-width="1" />
+  <rect x="242" y="108" width="12" height="328" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1" />
+  <rect x="412" y="148" width="12" height="248" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="578" y="188" width="12" height="168" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="734" y="220" width="12" height="92" fill="#ffedd5" stroke="#c2410c" stroke-width="1" />
 
-  <!-- Messages (semua label diberi halo putih & diperpendek agar bebas tabrakan lifeline/activation bar) -->
-  <line x1="80" y1="104" x2="232" y2="104" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arrow)" />
-  <rect x="88" y="83" width="140" height="15" rx="2" fill="#ffffff" />
-  <text x="158" y="94" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="600">1. Tempel / klik periksa</text>
+  <!-- Messages (11px labels with clean white halos) -->
+  <line x1="80" y1="112" x2="240" y2="112" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arrow)" />
+  <rect x="88" y="88" width="146" height="18" rx="2" fill="#ffffff" />
+  <text x="161" y="101" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="600">1. Tempel / klik periksa</text>
 
-  <line x1="246" y1="144" x2="400" y2="144" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrow-link)" />
-  <rect x="252" y="123" width="144" height="15" rx="2" fill="#ffffff" />
-  <text x="324" y="134" text-anchor="middle" fill="#1d4ed8" font-size="9.5" font-weight="600">2. POST /predict (top_k)</text>
+  <line x1="254" y1="152" x2="410" y2="152" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrow-link)" />
+  <rect x="260" y="128" width="146" height="18" rx="2" fill="#ffffff" />
+  <text x="333" y="141" text-anchor="middle" fill="#1d4ed8" font-size="11" font-weight="600">2. POST /predict (top_k)</text>
 
-  <line x1="414" y1="184" x2="560" y2="184" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)" />
-  <rect x="420" y="163" width="136" height="15" rx="2" fill="#ffffff" />
-  <text x="488" y="174" text-anchor="middle" fill="#334155" font-size="9.5" font-weight="600">3. predict_message()</text>
+  <line x1="424" y1="192" x2="576" y2="192" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)" />
+  <rect x="430" y="168" width="142" height="18" rx="2" fill="#ffffff" />
+  <text x="501" y="181" text-anchor="middle" fill="#334155" font-size="11" font-weight="600">3. predict_message()</text>
 
-  <line x1="574" y1="220" x2="710" y2="220" stroke="#c2410c" stroke-width="1.6" marker-end="url(#arrow-accent)" />
-  <rect x="578" y="199" width="130" height="15" rx="2" fill="#ffffff" />
-  <text x="643" y="210" text-anchor="middle" fill="#9a3412" font-size="9.3" font-weight="600">4. TF-IDF + Platt</text>
+  <line x1="590" y1="228" x2="732" y2="228" stroke="#c2410c" stroke-width="1.6" marker-end="url(#arrow-accent)" />
+  <rect x="596" y="204" width="132" height="18" rx="2" fill="#ffffff" />
+  <text x="662" y="217" text-anchor="middle" fill="#9a3412" font-size="11" font-weight="600">4. TF-IDF + Platt</text>
 
-  <line x1="710" y1="256" x2="574" y2="256" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow-accent)" />
-  <rect x="578" y="235" width="130" height="15" rx="2" fill="#ffffff" />
-  <text x="643" y="246" text-anchor="middle" fill="#9a3412" font-size="9.3">5. Skor &amp; bobot kata</text>
+  <line x1="732" y1="268" x2="590" y2="268" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-accent)" />
+  <rect x="596" y="244" width="132" height="18" rx="2" fill="#ffffff" />
+  <text x="662" y="257" text-anchor="middle" fill="#9a3412" font-size="11">5. Skor &amp; bobot kata</text>
 
-  <line x1="574" y1="292" x2="710" y2="292" stroke="#475569" stroke-width="1.4" marker-end="url(#arrow)" />
-  <rect x="578" y="271" width="130" height="15" rx="2" fill="#ffffff" />
-  <text x="643" y="282" text-anchor="middle" fill="#334155" font-size="9.3">6. Cek .apk &amp; DJP</text>
+  <line x1="590" y1="304" x2="732" y2="304" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)" />
+  <rect x="596" y="280" width="132" height="18" rx="2" fill="#ffffff" />
+  <text x="662" y="293" text-anchor="middle" fill="#334155" font-size="11">6. Cek .apk &amp; DJP</text>
 
-  <line x1="560" y1="334" x2="414" y2="334" stroke="#475569" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow)" />
-  <rect x="420" y="313" width="136" height="15" rx="2" fill="#ffffff" />
-  <text x="488" y="324" text-anchor="middle" fill="#334155" font-size="9.3">7. Risiko &amp; alasan awam</text>
+  <line x1="576" y1="348" x2="424" y2="348" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)" />
+  <rect x="428" y="324" width="146" height="18" rx="2" fill="#ffffff" />
+  <text x="501" y="337" text-anchor="middle" fill="#334155" font-size="11">7. Risiko &amp; alasan awam</text>
 
-  <line x1="400" y1="370" x2="246" y2="370" stroke="#1d4ed8" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow-link)" />
-  <rect x="252" y="349" width="144" height="15" rx="2" fill="#ffffff" />
-  <text x="324" y="360" text-anchor="middle" fill="#1d4ed8" font-size="9.5">8. HTTP 200 JSON</text>
+  <line x1="410" y1="388" x2="254" y2="388" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-link)" />
+  <rect x="260" y="364" width="146" height="18" rx="2" fill="#ffffff" />
+  <text x="333" y="377" text-anchor="middle" fill="#1d4ed8" font-size="11">8. HTTP 200 JSON</text>
 
-  <line x1="232" y1="410" x2="80" y2="410" stroke="#1e293b" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow)" />
-  <rect x="88" y="389" width="140" height="15" rx="2" fill="#ffffff" />
-  <text x="158" y="400" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="600">9. Lencana &amp; saran</text>
+  <line x1="240" y1="428" x2="80" y2="428" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)" />
+  <rect x="88" y="404" width="146" height="18" rx="2" fill="#ffffff" />
+  <text x="161" y="417" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="600">9. Badge &amp; saran</text>
 
-  <!-- Bottom note -->
-  <rect x="24" y="428" width="752" height="28" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
-  <text x="400" y="446" text-anchor="middle" fill="#475569" font-size="10.5">Catatan: Aturan .apk memicu TINGGI (prioritas tertinggi); domain resmi pajak.go.id tanpa .apk/domain asing menahan skor &ge;0,50 di WASPADA.</text>"""
+  <!-- Bottom note (2 lines for A4 readability) -->
+  <rect x="16" y="456" width="788" height="44" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="410" y="474" text-anchor="middle" fill="#334155" font-size="11.2" font-weight="600">Catatan Aturan Hibrida: lampiran .apk selalu memicu risiko TINGGI (prioritas tertinggi).</text>
+  <text x="410" y="491" text-anchor="middle" fill="#475569" font-size="11.2">Domain resmi pajak.go.id tanpa .apk maupun domain asing menahan skor &ge;0,50 pada status WASPADA.</text>"""
 
 
 def _find_browser() -> Path:
@@ -580,17 +582,17 @@ def build_all_diagrams(verify_dir: Path | None = None) -> list[Path]:
     specs = (
         (
             "Gambar 1.1 Tahapan Metode Penelitian",
-            "Diagram alir enam tahapan metode penelitian dari kurasi korpus hingga purwarupa TKT 6.",
+            "Diagram alir enam tahapan metode penelitian dari kurasi korpus hingga prototipe TKT 6.",
             800,
-            336,
+            344,
             _diagram_1_1_body(),
             ASSET_DIR / "Gambar 1.1 Tahapan Metode Penelitian.png",
         ),
         (
             "Gambar 2.1 Bagan Alir Prosedur Eksperimen",
             "Diagram alir tiga zona eksperimen LinearSVC Platt vs Random Forest beserta jalur kontrol bias.",
-            800,
-            596,
+            824,
+            620,
             _diagram_2_1_body(),
             ASSET_DIR / "Gambar 2.1 Bagan Alir Prosedur Eksperimen.png",
         ),
@@ -598,7 +600,7 @@ def build_all_diagrams(verify_dir: Path | None = None) -> list[Path]:
             "Gambar 3.1 Arsitektur Sistem Terpadu",
             "Arsitektur tiga zona meliputi web, ekstensi Manifest V3, FastAPI, inferensi, dan bundel model.",
             800,
-            540,
+            548,
             _diagram_3_1_body(),
             ASSET_DIR / "Gambar 3.1 Arsitektur Sistem Terpadu.png",
         ),
@@ -611,20 +613,20 @@ def build_all_diagrams(verify_dir: Path | None = None) -> list[Path]:
             ASSET_DIR / "Gambar L.1 Rancangan Antarmuka Purwarupa dan Ekstensi.png",
         ),
         (
-            "Gambar L.7 Diagram Use Case Sistem Cek Pesan Pajak",
+            "Gambar L.2 Diagram Use Case Sistem Cek Pesan Pajak",
             "Diagram Use Case UML interaksi wajib pajak dan penguji dengan sistem Cek Pesan Pajak TKT 6.",
             800,
             440,
             _diagram_l_7_usecase_body(),
-            ASSET_DIR / "Gambar L.7 Diagram Use Case Sistem Cek Pesan Pajak.png",
+            ASSET_DIR / "Gambar L.2 Diagram Use Case Sistem Cek Pesan Pajak.png",
         ),
         (
-            "Gambar L.8 Diagram Sequence Alur Inferensi Pesan Pajak",
+            "Gambar L.3 Diagram Sequence Alur Inferensi Pesan Pajak",
             "Diagram Sequence UML alur pemeriksaan pesan dari antarmuka/ekstensi ke FastAPI dan aturan DJP.",
-            800,
-            476,
+            820,
+            512,
             _diagram_l_8_sequence_body(),
-            ASSET_DIR / "Gambar L.8 Diagram Sequence Alur Inferensi Pesan Pajak.png",
+            ASSET_DIR / "Gambar L.3 Diagram Sequence Alur Inferensi Pesan Pajak.png",
         ),
     )
 
@@ -653,10 +655,20 @@ def main() -> None:
         default=None,
         help="Simpan berkas HTML sumber sementara untuk audit self_check & verify_geometry.",
     )
+    parser.add_argument(
+        "--checker-dir",
+        type=Path,
+        default=None,
+        help="Direktori skrip audit opsional (self_check.py & verify_geometry.py). Dapat juga diisi lewat DIAGRAM_CHECKER_DIR.",
+    )
     args = parser.parse_args()
     html_files = build_all_diagrams(verify_dir=args.save_html_dir)
     if args.save_html_dir is not None:
-        skill_scripts = Path(r"C:\Users\Lenovo\.gemini\config\skills\diagram-design\scripts")
+        env_checker = os.environ.get("DIAGRAM_CHECKER_DIR")
+        skill_scripts = args.checker_dir or (Path(env_checker) if env_checker else None)
+        if skill_scripts is None or not skill_scripts.is_dir():
+            print("[SKIP] Audit HTML dilewati (--checker-dir / DIAGRAM_CHECKER_DIR tidak diset).")
+            return
         for hf in html_files:
             for checker in ("self_check.py", "verify_geometry.py"):
                 cmd = [sys.executable, str(skill_scripts / checker)]

@@ -59,19 +59,19 @@ FIGURE_COPIES = (
     ),
     (
         "Gambar_Evaluasi_5_Komparasi_Lintas_Korpus.png",
-        "Gambar L.4 Komparasi Generalisasi Lintas Korpus dan Subset Pajak.png",
+        "Gambar L.6 Komparasi Generalisasi Lintas Korpus dan Subset Pajak.png",
     ),
     (
         "Gambar_Evaluasi_6_SHAP_Komparasi.png",
-        "Gambar L.5 Analisis Interpretabilitas Model Berbasis SHAP.png",
+        "Gambar L.7 Analisis Interpretabilitas Model Berbasis SHAP.png",
     ),
     (
         "Gambar_Evaluasi_2_Kurva_ROC_dan_PR.png",
-        "Gambar L.2 Evaluasi Diskriminatif Kurva ROC dan Precision-Recall.png",
+        "Gambar L.4 Evaluasi Diskriminatif Kurva ROC dan Precision-Recall.png",
     ),
     (
         "Gambar_Evaluasi_4_Bobot_Fitur_Teratas.png",
-        "Gambar L.3 Analisis Interpretabilitas Fitur TF-IDF Terbaik.png",
+        "Gambar L.5 Analisis Interpretabilitas Fitur TF-IDF Terbaik.png",
     ),
 )
 
@@ -940,7 +940,7 @@ def _build_whatsapp_simulation_html(presets_out: dict[str, Any]) -> str:
         <div class="wa-head">WhatsApp Web (Simulasi)</div>
         <div class="chat-item active">
           <div class="chat-name">Uji 3 Skenario Pesan Pajak</div>
-          <div class="chat-sub">Lencana bahasa awam pada div.message-in</div>
+          <div class="chat-sub">Badge risiko bahasa awam pada div.message-in</div>
         </div>
         <div class="chat-item">
           <div class="chat-name">Kring Pajak 1500200</div>
@@ -976,9 +976,9 @@ def _build_whatsapp_simulation_html(presets_out: dict[str, Any]) -> str:
     </div>
     <div class="ext-note">
       <strong>Verifikasi Kontrak Manifest V3:</strong><br/>
-      1. <code>content.js</code> memindai gelembung pesan (<code>&ge;8</code> karakter, kartu lampiran <code>.apk</code>, atau tautan) lalu meneruskan teks via <code>background.js</code> (<code>WA_PAJAK_PREDICT</code>).<br/>
+      1. <code>content.js</code> memindai pesan chat (<code>&ge;8</code> karakter, kartu lampiran <code>.apk</code>, atau tautan) lalu meneruskan teks via <code>background.js</code> (<code>WA_PAJAK_PREDICT</code>).<br/>
       2. <em>Service worker</em> mengirim permintaan ke <code>POST http://127.0.0.1:8000/predict</code> dengan header CORS <code>allow_private_network=True</code>.<br/>
-      3. Merender lencana bahasa awam (<code>wa-pajak-tinggi</code> / <code>wa-pajak-rendah</code>) tanpa salah menandai jam <code>17.00</code>.
+      3. Merender badge risiko bahasa awam (<code>wa-pajak-tinggi</code> / <code>wa-pajak-rendah</code>) tanpa salah menandai jam <code>17.00</code>.
     </div>
   </div>
 </div>
@@ -1072,7 +1072,7 @@ def _build_architecture_diagram_html() -> str:
     </div>
     <div class="box green">
       <h2>Ekstensi WhatsApp Web (Manifest V3)</h2>
-      <p>background.js + content.js + popup.html pada web.whatsapp.com<br/>dengan lencana risiko dan alasan bahasa sehari-hari</p>
+      <p>background.js + content.js + popup.html pada web.whatsapp.com<br/>dengan badge risiko dan alasan bahasa sehari-hari</p>
     </div>
   </div>
   <div class="arrow-row-2">
@@ -1454,33 +1454,18 @@ def _stitch_web_and_swagger_png(web_bytes: bytes, docs_bytes: bytes, out_png: Pa
     web_img = Image.open(io.BytesIO(web_bytes)).convert("RGB")
     docs_img = Image.open(io.BytesIO(docs_bytes)).convert("RGB")
 
-    # Keep panels roughly balanced in width (cap scale so neither looks stretched)
-    if web_img.height >= docs_img.height:
-        panel_h = web_img.height
-        docs_w = int(docs_img.width * (panel_h / docs_img.height))
-        if docs_w > int(web_img.width * 1.15):
-            docs_w = int(web_img.width * 1.05)
-            docs_h = int(docs_img.height * (docs_w / docs_img.width))
-            docs_resized = docs_img.resize((docs_w, docs_h), Image.Resampling.LANCZOS)
-        else:
-            docs_resized = docs_img.resize((docs_w, panel_h), Image.Resampling.LANCZOS)
-        web_resized = web_img
-    else:
-        panel_h = docs_img.height
-        web_w = int(web_img.width * (panel_h / web_img.height))
-        if web_w > int(docs_img.width * 1.15):
-            web_w = int(docs_img.width * 1.05)
-            web_h = int(web_img.height * (web_w / web_img.width))
-            web_resized = web_img.resize((web_w, web_h), Image.Resampling.LANCZOS)
-        else:
-            web_resized = web_img.resize((web_w, panel_h), Image.Resampling.LANCZOS)
-        docs_resized = docs_img
+    # Equalize panel heights so both sides align cleanly with zero wasted whitespace
+    target_h = max(web_img.height, docs_img.height)
+    web_w = round(web_img.width * (target_h / web_img.height))
+    docs_w = round(docs_img.width * (target_h / docs_img.height))
+    web_resized = web_img.resize((web_w, target_h), Image.Resampling.LANCZOS) if web_img.height != target_h else web_img
+    docs_resized = docs_img.resize((docs_w, target_h), Image.Resampling.LANCZOS) if docs_img.height != target_h else docs_img
 
     pad = 36
-    gap = 32
-    label_h = 56
+    gap = 36
+    label_h = 62
     canvas_w = pad * 2 + web_resized.width + gap + docs_resized.width
-    canvas_h = pad * 2 + label_h + max(web_resized.height, docs_resized.height)
+    canvas_h = pad * 2 + label_h + target_h
     canvas = Image.new("RGB", (canvas_w, canvas_h), (248, 250, 252))
     draw = ImageDraw.Draw(canvas)
 
@@ -1490,7 +1475,7 @@ def _stitch_web_and_swagger_png(web_bytes: bytes, docs_bytes: bytes, out_png: Pa
         r"C:\Windows\Fonts\arialbd.ttf",
     ):
         if Path(fpath).exists():
-            font = ImageFont.truetype(fpath, 26)
+            font = ImageFont.truetype(fpath, 30)
             break
     if font is None:
         font = ImageFont.load_default()
@@ -1539,7 +1524,7 @@ async def _capture_live_pages_async(
             ws,
             msg_id[0],
             "Emulation.setDeviceMetricsOverride",
-            {"width": 1120, "height": 980, "deviceScaleFactor": 2, "mobile": False},
+            {"width": 1020, "height": 900, "deviceScaleFactor": 2, "mobile": False},
         )
         msg_id[0] += 1
         await _cdp_call(ws, msg_id[0], "Page.navigate", {"url": f"{base_url}/"})
@@ -1552,7 +1537,7 @@ async def _capture_live_pages_async(
         )
         # Ensure .apk file name does not break mid-extension
         await asyncio.sleep(0.4)
-        web_bytes = await _cdp_capture_full(ws, msg_id, width=1120, min_height=980, scale=2)
+        web_bytes = await _cdp_capture_full(ws, msg_id, width=1020, min_height=900, scale=2)
 
         # 2. Real FastAPI Swagger UI (GET /docs) with POST /predict executed live
         msg_id[0] += 1
@@ -1560,7 +1545,7 @@ async def _capture_live_pages_async(
             ws,
             msg_id[0],
             "Emulation.setDeviceMetricsOverride",
-            {"width": 1060, "height": 1100, "deviceScaleFactor": 2, "mobile": False},
+            {"width": 940, "height": 1100, "deviceScaleFactor": 2, "mobile": False},
         )
         msg_id[0] += 1
         await _cdp_call(ws, msg_id[0], "Page.navigate", {"url": f"{base_url}/docs"})
@@ -1591,7 +1576,7 @@ async def _capture_live_pages_async(
             msg_id,
             "!!document.querySelector('#ta-predict-opblock textarea.body-param__text')",
         )
-        body_json = json.dumps({"text": apk_text, "top_k": 5}, ensure_ascii=False)
+        body_json = json.dumps({"text": apk_text, "top_k": 3}, ensure_ascii=False)
         body_json_js = json.dumps(body_json)
         await _cdp_eval(
             ws,
@@ -1623,14 +1608,23 @@ async def _capture_live_pages_async(
             """(() => {
                 const st = document.createElement('style');
                 st.textContent = [
-                    '.swagger-ui .highlight-code, .swagger-ui .highlight-code pre, .swagger-ui .microlight, .swagger-ui .microlight * { white-space: pre-wrap !important; overflow-wrap: anywhere !important; word-break: break-word !important; max-width: 100% !important; max-height: none !important; overflow: visible !important; box-sizing: border-box !important; }',
-                    '.swagger-ui .curl-command pre.curl { padding-right: 52px !important; max-height: none !important; overflow: hidden !important; }',
-                    '.swagger-ui .curl-command .copy-to-clipboard { top: 10px !important; right: 10px !important; }',
+                    '.swagger-ui .curl-command, .swagger-ui .responses-inner > .responses-wrapper > h4 { display: none !important; }',
+                    '.swagger-ui .live-responses-table .response-col_description__inner > div > h5:last-of-type, .swagger-ui .live-responses-table .response-col_description__inner > div > div > .response-headers, .swagger-ui .live-responses-table .response-col_description__inner .headerline { display: none !important; }',
+                    '.swagger-ui .highlight-code, .swagger-ui .highlight-code pre, .swagger-ui .microlight, .swagger-ui .microlight * { font-size: 14px !important; line-height: 1.32 !important; white-space: pre-wrap !important; overflow-wrap: anywhere !important; word-break: break-word !important; max-width: 100% !important; max-height: none !important; overflow: visible !important; box-sizing: border-box !important; }',
+                    '.swagger-ui .download-contents, .swagger-ui .copy-to-clipboard { display: none !important; }',
                     '.swagger-ui .responses-inner > table.responses-table:not(.live-responses-table), .swagger-ui .responses-inner > .responses-header, .swagger-ui .responses-wrapper > .opblock-section-header, .swagger-ui .responses-inner > h4 { display: none !important; }'
                 ].join('\\n');
                 document.head.appendChild(st);
                 document.querySelectorAll('#ta-predict-opblock h4, #ta-predict-opblock .opblock-section-header').forEach(el => {
                     if (el.innerText.trim() === 'Responses') el.style.display = 'none';
+                });
+                // Hide verbose Response headers block cleanly while preserving Request URL, Code 200, and Response body
+                document.querySelectorAll('#ta-predict-opblock .live-responses-table h5').forEach(h => {
+                    const label = h.innerText.trim().toLowerCase();
+                    if (label.includes('response headers')) {
+                        h.style.display = 'none';
+                        if (h.nextElementSibling) h.nextElementSibling.style.display = 'none';
+                    }
                 });
                 return true;
             })()""",
@@ -1640,7 +1634,7 @@ async def _capture_live_pages_async(
             await _cdp_eval(
                 ws,
                 msg_id,
-                "Math.max(0, Math.floor(document.querySelector('#ta-predict-opblock .responses-wrapper').getBoundingClientRect().top + window.scrollY - 20))",
+                "Math.max(0, Math.floor((document.querySelector('#ta-predict-opblock .request-url') || document.querySelector('#ta-predict-opblock .responses-wrapper')).getBoundingClientRect().top + window.scrollY - 24))",
             )
             or 0
         )
@@ -1648,13 +1642,13 @@ async def _capture_live_pages_async(
             await _cdp_eval(
                 ws,
                 msg_id,
-                "Math.ceil(document.querySelector('#ta-predict-opblock .live-responses-table').getBoundingClientRect().bottom + window.scrollY + 18)",
+                "Math.ceil(document.querySelector('#ta-predict-opblock .live-responses-table').getBoundingClientRect().bottom + window.scrollY + 14)",
             )
-            or (docs_clip_y + 2000)
+            or (docs_clip_y + 1100)
         )
-        docs_max_h = max(800, min(3200, docs_end_y - docs_clip_y))
+        docs_max_h = max(700, min(2200, docs_end_y - docs_clip_y))
         docs_bytes = await _cdp_capture_full(
-            ws, msg_id, width=1140, min_height=1000, scale=2, clip_y=docs_clip_y, max_height=docs_max_h
+            ws, msg_id, width=940, min_height=700, scale=2, clip_y=docs_clip_y, max_height=docs_max_h
         )
 
         _stitch_web_and_swagger_png(web_bytes, docs_bytes, web_png)
@@ -1791,7 +1785,7 @@ def generate_prototype_screenshots(
     )
     ext_png = (
         ASSET_DIR
-        / "Gambar L.6 Tangkapan Layar Ekstensi Chrome pada Simulasi WhatsApp Web.png"
+        / "Gambar L.8 Tangkapan Layar Ekstensi Chrome pada Simulasi WhatsApp Web.png"
     )
 
     if include_methodology_diagrams:

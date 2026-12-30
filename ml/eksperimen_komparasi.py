@@ -1149,7 +1149,7 @@ def _generate_plots(
     axes[0].barh(svm_plot_df["fitur"], svm_plot_df["skor"], color=svm_colors, height=0.72)
     axes[0].axvline(0, color="#334155", lw=1.0)
     axes[0].set_title(
-        "(a) Top-10 Koefisien LinearSVC\n(Merah: Phishing | Biru: Resmi/Normal)",
+        "(a) Top-10 Positif & Negatif LinearSVC\n(Merah: Phishing | Biru: Resmi/Normal)",
         fontsize=9.8,
         fontweight="bold",
         pad=7,
