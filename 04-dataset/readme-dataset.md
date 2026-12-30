@@ -23,12 +23,10 @@ Seluruh data dalam repositori ini bersumber dari publikasi resmi pemerintah, rep
 │   ├── Rahmi 2016 Catatan Korpus.txt                       # Catatan lisensi & distribusi kelas asli (Yudi Wibisono)
 │   ├── Rahmi 2016 Lisensi CC BY SA.md                      # Bukti lisensi CC BY-SA 4.0 & SHA-256 korpus Rahmi (2016)
 │   ├── Theodorus 2021 Korpus SMS Spam IEEE.csv             # Korpus SMS Spam IEEE EIConCIT (Theodorus dkk., 2021 - 4.125 baris)
-│   ├── Theodorus 2021 Koleksi SMS Asli.xlsx                # Berkas Excel asli korpus Theodorus dkk. (2021)
 │   ├── Theodorus 2021 Sitasi Resmi.cff                     # Metadata sitasi ilmiah resmi IEEE EIConCIT 2021
 │   ├── Theodorus 2021 Dokumentasi Korpus.md                # Dokumentasi asli repositori Theodorus dkk. (2021)
 │   ├── Kurniawan 2024 Korpus Phishing SMS dan Email Indo.csv # Korpus Phishing SMS & Email Indonesia (1.772 baris)
-│   ├── Saragih 2024 Korpus SMS Spam Indo.csv               # Korpus SMS Spam Indonesia 5 kategori (690 baris)
-│   └── Saragih 2024 Dataset SMS Asli.xlsx                  # Berkas Excel asli korpus Saragih (2024)
+│   └── Saragih 2024 Korpus SMS Spam Indo.csv               # Korpus SMS Spam Indonesia 5 kategori (690 baris)
 └── 02-data-olahan/                                         # Direktori seluruh file olahan siap latih (processed data)
     ├── Dataset Pajak Terkurasi 260 Baris.csv               # Korpus domain perpajakan terkurasi (260 baris seimbang)
     ├── Dataset Gabungan Utama Biner 1164 Baris.csv         # Dataset gabungan utama biner (1.164 baris: 904 umum + 260 pajak)
